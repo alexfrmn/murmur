@@ -1,4 +1,4 @@
-import { AgentConfigCache } from '../packages/mcp-server/dist/src/agent-config.js';
+import { AgentConfigCache } from '@murmurv2/mcp-server/dist/src/agent-config.js';
 import { isDeepStrictEqual } from 'node:util';
 
 const key = value => typeof value === 'string' && Buffer.from(value, 'base64').length === 32
