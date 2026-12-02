@@ -28,6 +28,7 @@ import { flushTick } from "./daemon-flush-tick.mjs";
 import { createDaemonObservation } from "./daemon-observation.mjs";
 import { createLinkWatch } from "./daemon-link-watch.mjs";
 import { normalizeAckSecurity } from "./ack-security.mjs";
+import { createDaemonInboundAuthorizer } from "./auth-security.mjs";
 import { classifyVerifiedDoctorMessage, createDoctorResponder } from "./doctor-protocol.mjs";
 // vault-guard: optional content policy hook (not included in OSS release)
 
@@ -94,6 +95,7 @@ const ackSecurityConfig = config.ackSecurity || {};
 const ackPolicy = normalizeAckSecurity(config, process.env, log);
 const emitSignedAcks = ackPolicy.emitSigned;
 const requireSignedAcks = ackPolicy.requireSigned;
+const authPolicy = await createDaemonInboundAuthorizer({ config, env: process.env, dataDir, log });
 const maxAckAgeMs = optionalPositiveInteger(
   "ack-max-age-ms",
   firstDefined(ackSecurityConfig.maxAgeMs, process.env.MURMUR_ACK_MAX_AGE_MS),
@@ -139,6 +141,7 @@ log("info", "Daemon starting", {
     ...ackPolicy,
     maxAgeMs: maxAckAgeMs,
   },
+  authz: authPolicy.summary,
   ackWindow,
   wake: { enabled: wakeConfig.enabled, mode: wakeConfig.mode, hookConfigured: Boolean(config.onReceive) },
   notifyTargets: effectiveNotifyTargets.map((t) => `${t.type}:${t.channel}`),
@@ -458,6 +461,7 @@ try {
       consumerId: agentId,
       dedupe: store,
       onMessage,
+      ...(authPolicy.authorize ? { authorize: authPolicy.authorize } : {}),
       ...(emitSignedAcks ? { signAck } : {}),
     });
     log("info", "Subscribed", route);
