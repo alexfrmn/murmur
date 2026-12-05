@@ -1,6 +1,6 @@
 {
   "name": "@murmurv2/cli",
-  "version": "2.12.1",
+  "version": "2.13.0",
   "type": "module",
   "main": "runtime/packages/setup/dist/src/index.js",
   "types": "runtime/packages/setup/dist/src/index.d.ts",

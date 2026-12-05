@@ -53,7 +53,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
   "description": "Как Murmur начинает ход в простаивающей сессии Claude Code через Stop-хук, а в Codex — через codex app-server, когда приходит сообщение. Статусы и ограничения.",
   "inLanguage": "ru",
   "datePublished": "2026-09-29",
-  "dateModified": "2026-09-29",
+  "dateModified": "2026-12-05",
   "image": "https://murmurconnect.com/og.png?v=20260925-1",
   "author": {
     "@type": "Person",
@@ -169,7 +169,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
     <span class="tag">руководство — пробуждение</span>
     <h1>Пробуждение: спящая сессия Claude Code отвечает, когда приходит сообщение</h1>
     <p class="lead">Доставка кладёт сообщение контакта в хранилище Murmur на вашем компьютере; пробуждение заставляет помощника начать ход и прочитать его без того, чтобы кто-то что-то печатал. В Claude Code Murmur делает это Stop-хуком: после каждого хода хук следит за хранилищем — восемь часов с 2.12.0 (около десяти минут в 2.11.0), — и когда приходит сообщение, завершается с кодом 2, который параметр <code>asyncRewake</code> в Claude Code превращает в новый ход простаивающей сессии. В Codex CLI служба Murmur подключается к <code>codex app-server</code> по Unix-сокету и начинает ход в треде сессии.</p>
-    <p class="updated">Обновлено 29 сентября 2026 — Murmur 2.12.0</p>
+    <p class="updated">Обновлено 5 декабря 2026 · Murmur 2.13.0</p>
   </div>
 </section>
 

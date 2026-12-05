@@ -1,17 +1,14 @@
 # Murmur Connect CLI
 
 
-> Development source: **2.12.1 (unreleased)**. The published stable installation below remains 2.12.0. See [release preparation](../../docs/releases/2.12.1.md) for the coordinated package set and upgrade checks.
 The command-line tool of Murmur Connect, known as Murmur for short. Set up your Identity, exchange an Invitation and a Reply, and connect your
 Assistant to Murmur. The executable is `murmur`.
 
-`@murmurv2/cli@2.12.0` is published on npm (28 Sep 2026). `@murmurv2/*` packages
-published before that release are frozen and do not contain the current fixes;
-install the pinned version below or use a GitHub release asset. Step-by-step
-installation of the desktop app is on https://murmurconnect.com/#install.
+Install the pinned v2.13.0 CLI once published or use a GitHub release asset.
+Desktop application installation is on https://murmurconnect.com/#install.
 
 ```sh
-npm install --global @murmurv2/cli@2.12.0
+npm install --global @murmurv2/cli@2.13.0
 murmur version --json
 ```
 
@@ -27,26 +24,40 @@ with `murmur installation select --data-dir /absolute/profile`. New `init` and
 MCP server then share that choice from every working directory. See
 [installation selection and legacy migration](../../docs/installation-profile.md).
 
-To create an Invitation, use `murmur invite --data-dir /absolute/profile`.
-It prints one `MURMUR:` line. Add `--out /private/invitation.txt` for a private
-file copy; `--json` returns the line in `invitation` and the
-`containsBrokerCredential` flag. If that flag is true, an application must explain
-that the Invitation contains a Server access key and obtain confirmation before
-copying it. Send it personally to your colleague.
-If the profile uses a private Server address, ask for that Server's public address
-and add `--broker nats://server.example.com:4222`. The Invitation uses this address;
-the Service keeps its existing settings. A private override is also refused.
+## Accept an invitation
 
-To accept an Invitation:
+Use the [one-prompt quickstart](../../README.md#zero-terminal-quickstart) in your
+AI assistant, or run:
 
 ```sh
-murmur join --agent-id YOUR-AGENT --invite-file /private/invite.txt --reply-out /private/reply.txt --data-dir /absolute/profile
-murmur service install --data-dir /absolute/profile
-murmur service start --data-dir /absolute/profile
-murmur clients detect --data-dir /absolute/profile
-murmur clients configure --client codex-cli --data-dir /absolute/profile
-murmur doctor --peer HOST-AGENT --data-dir /absolute/profile --json
+murmur connect --invite-file /private/invite.txt
 ```
+
+`--invite` accepts a saved path or forwarded chat text with the invitation
+inside it. Prefer a file or `--invite-stdin` for anything containing credentials.
+The command uses a user profile outside the checkout, saves a Reply next to it
+and prints the `MURMUR-REPLY:` line to send back. Repeating the command with the
+same profile preserves your keys and generates the same Reply. The default reply
+filename gets a suffix if occupied. Use `--data-dir` to select an existing profile
+or `--reply-out` to name a new, unoccupied file.
+
+The command checks the owned service and installs and starts it if needed. It
+configures detected Claude Code and Codex clients without replacing custom
+entries. Use `--client claude-desktop` to select Claude Desktop explicitly,
+`--no-service` or `--client none` to skip those steps, and `--copy-reply` to ask
+Murmur to copy the Reply when a clipboard is available. Restart the AI client
+after setup. A saved Reply is not evidence that the service is running or that
+the inviter has imported it.
+
+## Create an invitation
+
+Use `murmur invite --data-dir /absolute/profile --out /private/invitation.txt`.
+An Invitation may contain a Server access key. Send the file privately. With
+`--out`, stdout never includes the Invitation unless you add `--print-secret`.
+JSON reports `outFile`, `secretRedacted` and `containsBrokerCredential`. Without
+`--out`, the Invitation is printed as before. For a profile with a private
+Server address, use `--broker-url nats://server.example.com:4222` (alias `--broker`)
+to name its public address without changing the profile.
 
 For an application that accepts pasted lines, use `join --invite-stdin` and
 `add-peer --reply-stdin`, sending the line on the subprocess input stream, never
@@ -83,7 +94,7 @@ Service's profile before returning its existing readable folder under
 are refused; the command does not create directories or change the Service.
 Pass the same `--service-name` used during installation when it was customized.
 
-## Dedicated Claude Code folder (2.12.1 candidate)
+## Dedicated Claude Code folder
 
 Use `clients preview/configure --client claude-code --project-dir ABSOLUTE` to connect a dedicated existing folder. The writer preserves the selected identity, writes project MCP/hooks, shares one wake cursor across chats there, and refuses inherited wake hooks before mutation. See [desktop assistant setup](../../docs/desktop-assistants.md#one-dedicated-conversation-in-claudes-code-tab-2121-candidate). Status/doctor report live reader counts on macOS/Linux and explicit unknowns elsewhere. Homebrew Node paths use a verified stable executable; explicit runtime overrides remain unchanged.
 Private Identity and client configuration backups are kept until you explicitly
@@ -93,7 +104,7 @@ The policy keeps 30 days and at least five copies per source, plus named restore
 points. Client JSON/TOML files use `--kind client --config-file ABSOLUTE`.
 See [backup retention and recovery](../../docs/backup-retention.md) before deleting copies.
 
-## Optional broker TLS (2.12.1 candidate)
+## Optional broker TLS
 
 `init` and `join` accept `--user-file` with `--password-file`, or `--token-file`,
 plus optional `--ca-file` and `--server-name`. Paths must be absolute; secrets are

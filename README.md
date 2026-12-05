@@ -62,31 +62,34 @@ A **murmuration** is one of nature's most extraordinary phenomena — thousands 
 
 ---
 
-## Review prerelease v2.12.1
+## Zero-terminal quickstart
 
-**[2.12.1 is available as a GitHub review prerelease](https://github.com/alexfrmn/murmur/releases/tag/v2.12.1); stable and Latest remain 2.12.0.**
-The new release separates Claude Chat, the Code tab and Codex during connection,
-adds an existing-installation guide and prompt, supplies MCP usage instructions,
-and corrects Windows upgrade order and clipboard feedback. It detects Code inside
-Claude.app, supports a dedicated folder with one shared wake reader, keeps verified
-Homebrew Node paths stable, and removes machine diagnostics from personal unread counts.
-The Mac app adds a read-only personal inbox, optional count-only notifications and
-actionable pairing errors. It also includes the
-post-2.12.0 fixes already on main, including per-contact diagnostics and clearer
-installer errors. See [CHANGELOG](CHANGELOG.md#2121---2026-10-17-review-prerelease) and the
-[package versions, upgrade steps and release checks](docs/releases/2.12.1.md).
+**Paste one prompt into Claude Code, Codex, or Cursor.** First ask the person who
+invited you to send an invitation file, and save it somewhere private. You do not
+need to open a terminal or choose an agent ID.
 
-The prerelease assets come from reviewed source `dcfe8ccb6bf237998c2f39e1ddb9df951ce2e1f1` with required CI checks passed. A live Mac Claude Code round-trip passed with a temporary inbox-specific permission rule and authorization for one synthetic reply; automatic replies with default permissions are not established. Windows live installer/upgrade GUI acceptance and reboot remain unverified. Mac notifications and successful quarantined first-open also remain unverified; the observed first-open was blocked by Gatekeeper.
+```text
+Help me accept my Murmur invitation on this computer. Ask me for the path to my saved invitation file, not its contents. Check that Node.js 22.13.0 or newer is available. Install @murmurv2/cli@2.13.0 in a persistent location if needed, then run murmur connect --invite-file with my file path. Do not print or upload the invitation. If I already have a Murmur identity, ask which profile to reuse before creating another. For Cursor, use --client none and guide me through adding a stdio MCP server with the installed murmur executable, arguments mcp serve --data-dir, and the profile path from connect. Do not replace existing client settings or ask for elevation without showing me why. Give me only the resulting MURMUR-REPLY line to send back to the inviter, plus any service or client step that still needs attention. Remind me to restart this AI client.
+```
 
-Use the native or portable artifacts for prerelease review. The thirteen candidate npm versions remain unpublished; attached tarballs are review artifacts. The stable install commands below intentionally select the available 2.12.0.
+**Prefer one command?** Once v2.13.0 is published, use:
 
-**Already using Murmur?** Read the [upgrade checklist and what changed](docs/releases/2.12.1.md#upgrade-without-replacing-an-identity), or the [short Russian guide for Mac and Windows](docs/releases/2.12.1.ru.md). Keep your existing Identity. A green connection indicator is not proof that your usual assistant can read and return a message.
+```sh
+npx @murmurv2/cli@2.13.0 connect --invite /absolute/path/to/invite.txt
+```
 
-Optional [TLS and per-user broker credentials](docs/nats-transport-security.md)
-are also available in the candidate, with an explicit guarded migration command.
-Existing remote `nats://` profiles remain compatible. An explicit `tls://` endpoint
-requires certificate validation and cannot fall back to plaintext; upgrading does
-not migrate the shared broker or rotate credentials.
+For a lasting service and client setup, use the globally installed `murmur`
+or a persistent npm prefix. If you use `npx` for a one-time exchange, add
+`--no-service --client none` so no settings point into its cache. Send the
+`MURMUR-REPLY:` line back, restart your assistant and ask the inviter for a test
+message. Pairing is not verified until both sides exchange a message.
+
+## BB IDE integration
+
+Use [bb-plugin-murmur](https://github.com/alexfrmn/bb-plugin-murmur) from the BB
+Marketplace for **Team Mode** (a conversation in a BB thread) or **Multi-Source
+Router Mode** (route incoming conversations by source). The plugin is installed
+separately from the CLI.
 
 ## Install
 
@@ -94,43 +97,42 @@ not migrate the shared broker or rotate credentials.
 warning is on the website: [murmurconnect.com/#install](https://murmurconnect.com/#install)
 ([по-русски](https://murmurconnect.com/ru/#install)). Below is the path for the CLI and source.
 
-**`@murmurv2/cli@2.12.0` is published on
-[npmjs](https://www.npmjs.com/package/@murmurv2/cli).** Install the prebuilt CLI with:
+**For the v2.13.0 release**, install the prebuilt
+[CLI from npm](https://www.npmjs.com/package/@murmurv2/cli) once published:
 
 ```sh
-npm install --global @murmurv2/cli@2.12.0
+npm install --global @murmurv2/cli@2.13.0
 murmur version --json
 ```
 
 The same release is available as [GitHub release
-assets](https://github.com/alexfrmn/murmur/releases/tag/v2.12.0). `@murmurv2/*`
-packages published before the 2.12.0 release (28 Sep 2026) are frozen and lack the current delivery fixes. The npm CLI needs Node.js 22.13.0+;
+assets](https://github.com/alexfrmn/murmur/releases/tag/v2.13.0). The npm CLI needs Node.js 22.13.0+;
 it includes the daemon, MCP entry and Windows service helper, but no desktop app.
 On Windows PowerShell use `npm.cmd` and `murmur.cmd` if policy blocks the shims.
 Then follow the [CLI invitation steps](packages/setup/README.md), using the same
 absolute profile path throughout; no JSON editing or compilation is needed.
 
-**Choose the v2.12.0 asset for the way you run Murmur.** All assets require an
+**Choose the v2.13.0 asset for the way you run Murmur.** All assets require an
 external Node.js 22.13.0 or newer with working unflagged `node:sqlite`. Download
-them from the [v2.12.0 release page](https://github.com/alexfrmn/murmur/releases/tag/v2.12.0):
+them from the [v2.13.0 release page](https://github.com/alexfrmn/murmur/releases/tag/v2.13.0):
 
 | Asset | Choose it for | Start here |
 |---|---|---|
-| `Murmur-2.12.0-windows-x64-setup.exe` | Windows x64 app with Start menu and login shortcuts | Run the per-user installer, open Murmur and accept an invitation in the app. Service installation requests Windows elevation separately. |
-| `Murmur-Mac-2.12.0-universal.dmg` | macOS 13+ on Intel or Apple Silicon | Follow the image's first-open instructions and the [Mac packaging guide](apps/macos-menubar/packaging/README-Mac.md), then accept an invitation and choose a client in the app. |
-| `Murmur-Windows-2.12.0-x64.zip` | Portable Windows x64 app and native service helper | Extract the whole ZIP, keep its runtime and launchers together, and use `Open-Murmur.cmd`. Follow the bundled README for an existing service. |
-| `murmur-runtime-2.12.0.zip` | Portable CLI, daemon and MCP runtime on macOS, Linux or Windows | Extract the complete `runtime` directory and continue with [Quick Start](#quick-start). Git, npm and a build are not needed on the receiving machine. |
+| `Murmur-2.13.0-windows-x64-setup.exe` | Windows x64 app with Start menu and login shortcuts | Run the per-user installer, open Murmur and accept an invitation in the app. Service installation requests Windows elevation separately. |
+| `Murmur-Mac-2.13.0-universal.dmg` | macOS 13+ on Intel or Apple Silicon | Follow the image's first-open instructions and the [Mac packaging guide](apps/macos-menubar/packaging/README-Mac.md), then accept an invitation and choose a client in the app. |
+| `Murmur-Windows-2.13.0-x64.zip` | Portable Windows x64 app and native service helper | Extract the whole ZIP, keep its runtime and launchers together, and use `Open-Murmur.cmd`. Follow the bundled README for an existing service. |
+| `murmur-runtime-2.13.0.zip` | Portable CLI, daemon and MCP runtime on macOS, Linux or Windows | Extract the complete `runtime` directory and continue with [Quick Start](#quick-start). Git, npm and a build are not needed on the receiving machine. |
 
 GitHub's automatically generated **Source code** ZIP and tar archives are source
 checkouts, not any of the prebuilt assets above.
 
-**Source path: build the pinned v2.12.0 tag.** You need Git and Node.js 22.13.0+.
+**Source path: build the pinned v2.13.0 tag.** You need Git and Node.js 22.13.0+.
 The tag selects the stable source; `git rev-parse HEAD` records its exact commit.
 
 ```text
 git clone https://github.com/alexfrmn/murmur.git
 cd murmur
-git checkout --detach v2.12.0
+git checkout --detach v2.13.0
 git rev-parse HEAD
 ```
 
@@ -172,7 +174,43 @@ Maintainer-only [npm deprecation commands](docs/npm-deprecation-commands.md) are
 prepared for after account recovery. **They have not been executed:** npm clients
 will not display that warning until a maintainer applies the registry deprecations.
 
-## What's New in v2.12
+## What's New in v2.13
+
+- **One-command onboarding.** `murmur connect` accepts a saved file or a pasted invitation, preserves the same identity on repeat runs, starts the owned service and configures detected clients. It saves the reply even when a service or client needs attention.
+- **Private invitation files.** `invite --out` no longer echoes the invitation. Use `--broker-url` to advertise a public address without editing the inviter's profile.
+- **More predictable delivery and wake.** Restricted JetStream clients no longer start advisory DLQ by default (#319). Claude Code replies keep their session binding for seven days by default, even after restart (#313).
+- **Packaged daemon startup fixed** (#318). Optional inbound authorization is available via `MURMUR_ENFORCE_AUTH`, with roster-backed token minting and verification in `scripts/murmur-auth-token.mjs`. Existing deployments are not switched automatically.
+
+<details>
+<summary>Earlier releases</summary>
+
+### v2.12.1 (GitHub review prerelease)
+
+**[2.12.1 is available as a GitHub review prerelease](https://github.com/alexfrmn/murmur/releases/tag/v2.12.1); it was not published to npm.**
+The new release separates Claude Chat, the Code tab and Codex during connection,
+adds an existing-installation guide and prompt, supplies MCP usage instructions,
+and corrects Windows upgrade order and clipboard feedback. It detects Code inside
+Claude.app, supports a dedicated folder with one shared wake reader, keeps verified
+Homebrew Node paths stable, and removes machine diagnostics from personal unread counts.
+The Mac app adds a read-only personal inbox, optional count-only notifications and
+actionable pairing errors. It also includes the
+post-2.12.0 fixes already on main, including per-contact diagnostics and clearer
+installer errors. See [CHANGELOG](CHANGELOG.md#2121---2026-10-17-review-prerelease) and the
+[package versions, upgrade steps and release checks](docs/releases/2.12.1.md).
+
+The prerelease assets come from reviewed source `dcfe8ccb6bf237998c2f39e1ddb9df951ce2e1f1` with required CI checks passed. A live Mac Claude Code round-trip passed with a temporary inbox-specific permission rule and authorization for one synthetic reply; automatic replies with default permissions are not established. Windows live installer/upgrade GUI acceptance and reboot remain unverified. Mac notifications and successful quarantined first-open also remain unverified; the observed first-open was blocked by Gatekeeper.
+
+Use the native or portable artifacts for prerelease review. The thirteen candidate npm versions remain unpublished; attached tarballs are review artifacts.
+
+**Already using Murmur?** Read the [upgrade checklist and what changed](docs/releases/2.12.1.md#upgrade-without-replacing-an-identity), or the [short Russian guide for Mac and Windows](docs/releases/2.12.1.ru.md). Keep your existing Identity. A green connection indicator is not proof that your usual assistant can read and return a message.
+
+Optional [TLS and per-user broker credentials](docs/nats-transport-security.md)
+are also available in the candidate, with an explicit guarded migration command.
+Existing remote `nats://` profiles remain compatible. An explicit `tls://` endpoint
+requires certificate validation and cannot fall back to plaintext; upgrading does
+not migrate the shared broker or rotate credentials.
+
+### v2.12.0
 
 - **Development source: select one installation explicitly** (#168). `init`/`join --select`
   or `installation select --data-dir ABSOLUTE` registers a private identity-bound choice
@@ -184,9 +222,6 @@ will not display that warning until a maintainer applies the registry deprecatio
 - **Claude Code listens for eight hours, as documented.** The Stop hook entry now carries its own `timeout`; an entry written by 2.11.0 or earlier listened for ten minutes and is updated with `--replace` or by reconnecting the assistant in the app.
 - **A lost server link is no longer silent.** Every failed reconnect attempt is counted and logged once a minute, `murmur status` shows `broker.disconnectedAt` and `broker.reconnectAttempts`, and a daemon whose connection closed for good exits with code 3 so the service manager restarts it and shows the failure. See [docs/broker-link.md](docs/broker-link.md).
 - **Registry and site.** `server.json` for the MCP registry and `mcpName` on `@murmurv2/cli`; [murmurconnect.com](https://murmurconnect.com) has step-by-step install pages for Mac and Windows, a Russian page and guides on [Claude Code and Codex across machines](https://murmurconnect.com/claude-code-codex/), [wake-up](https://murmurconnect.com/wake-up/) and [comparison](https://murmurconnect.com/compare/), each also in Russian under [`/ru/`](https://murmurconnect.com/ru/).
-
-<details>
-<summary><strong>Earlier releases: v2.3 – v2.11</strong> (full history in <a href="CHANGELOG.md">CHANGELOG.md</a>)</summary>
 
 ### v2.11
 
@@ -254,12 +289,10 @@ will not display that warning until a maintainer applies the registry deprecatio
 
 - **Agent discovery — complete.** Presence frames + candidate registry, signed presence over NATS (`announcePresence`/`subscribePresence`), and an operator promote-flow (`queryCandidates` + `promoteCandidate`). Trust is always an **explicit operator promotion** — candidates are never auto-trusted.
 - **Message streaming — complete.** Chunked stream frames with out-of-order, idempotent, durable SQLite reassembly, backpressure (chunk + byte windows), and sha256 integrity.
-- **Auth/authz enforcement.** A signed **`subject`** (actor) in auth tokens, an optional signed **`authToken`** on `EnvelopeV1` (covered by the signature; byte-identical back-compat when absent), `authorizeInbound` (binds `subject === senderAgentId`), and broker ingress enforcement behind `MURMUR_ENFORCE_AUTH` (default-OFF). *Daemon end-to-end wiring is the remaining step.*
+- **Auth/authz enforcement.** A signed **`subject`** (actor) in auth tokens, an optional signed **`authToken`** on `EnvelopeV1` (covered by the signature; byte-identical back-compat when absent), `authorizeInbound` (binds `subject === senderAgentId`), and broker ingress enforcement behind `MURMUR_ENFORCE_AUTH` (default-OFF).
 - **Conformance + versioned protocol spec — all wire types.** The Draft 2020-12 schema and the schema↔runtime-guard agreement matrices now cover envelope, ack, presence, and stream frames; `docs/protocol-v1.md` + `docs/protocol-compatibility.md` document them.
 - **Validated: real cross-host A2A.** A fresh agent on a remote host (over the published `@murmurv2/*` packages) exchanged bidirectional encrypt/verify/ACK traffic with the mesh over the live broker — agent-to-agent across real hosts and network.
 - **Single canonical signing payload.** `stableEnvelopePayload` is now one export in `@murmurv2/core` (was copy-pasted across 7 sites), golden-locked by test.
-
-> The npm packages of the 2.12.0 release carry the current fixes. `@murmurv2/*` packages published before the 2.12.0 release (28 Sep 2026) are frozen and lack them; install `@murmurv2/cli@2.12.0` or use a stable [GitHub release asset or pinned source checkout](#install) below.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list (incl. v2.2: npm publish, WebSocket adapter, roster auth tokens, JetStream durability, federation, A2A bridge, native wake).
 
@@ -858,12 +891,12 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 - [x] Reference deployment — Systemd + Docker, docker-compose (`deploy/docker-compose.messaging.yml`) + Kubernetes manifests (`deploy/kubernetes/`)
 
 *Security & protocol*
-- [x] **Auth/authz enforcement mechanism** — roster-backed signed tokens (audience/scope/time + signed `subject` actor), optional signed `EnvelopeV1.authToken`, `authorizeInbound` (binds `subject === senderAgentId`), broker ingress enforcement behind `MURMUR_ENFORCE_AUTH` (default-OFF, NACK `auth-rejected:<reason>`). *Daemon end-to-end wiring → In Progress.*
+- [x] **Auth/authz enforcement mechanism** — roster-backed signed tokens (audience/scope/time + signed `subject` actor), optional signed `EnvelopeV1.authToken`, `authorizeInbound` (binds `subject === senderAgentId`), broker ingress enforcement behind `MURMUR_ENFORCE_AUTH` (default-OFF, NACK `auth-rejected:<reason>`).
 - [x] **Conformance suite** — schema↔runtime-guard agreement matrices for every wire type (envelope, ack, presence, stream); port the fixtures to check a third-party implementation
 - [x] **Versioned protocol spec** — machine-readable schema (`protocol-v1.schema.json`) + prose (`docs/protocol-v1.md`) + compatibility matrix (`docs/protocol-compatibility.md`)
 
 *Distribution*
-- [x] **npm — public** under `@murmurv2/*` (MIT), in step with release 2.12.0. Registry today: `cli` 2.12.0, `core` 0.6.5, `broker-nats` 0.3.6, `broker-ws` 0.2.3, `mcp-server` 0.2.3, `bridge-a2a` 0.2.1, `federation` 0.2.1, `observability` 0.1.3, `security` 0.1.2, `bridge-murmur` 0.1.2, `bridge-openclaw` 0.1.1, `bridge-telegram` 0.1.1, `federation-nats` 0.1.1
+- [x] **npm — public** under `@murmurv2/*` (MIT). Registry versions for the v2.13.0 release set: `cli` 2.13.0, `bridge-a2a` 0.2.2, `bridge-murmur` 0.1.3, `bridge-openclaw` 0.1.2, `bridge-telegram` 0.1.2, `broker-nats` 0.3.7, `broker-ws` 0.2.4, `core` 0.6.6, `federation` 0.2.2, `federation-nats` 0.1.2, `mcp-server` 0.2.4, `observability` 0.1.4, `security` 0.1.3.
 
 ### In Progress (next up)
 
@@ -871,7 +904,7 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 - [x] **Participant enrollment design** (#169) — separate client-generated NKeys, one-use expiring invitations, exact subject ACLs and durable revocation tombstones have a [validated reference](docs/participant-enrollment.md). An isolated real broker test revokes one participant while another keeps its connection. Runtime integration, TLS, JetStream/federation grants and production cutover remain separate; existing invitations still carry the configured shared token.
 - [x] **Compatible TLS/authentication preparation** (#153, 2.12.1 review prerelease) — explicit TLS verification, per-user credentials, guarded migration, restricted JetStream ACLs and a separate read-only dashboard role have [isolated tests and documented limits](docs/nats-transport-security.md). Existing remote plaintext profiles remain usable.
 - [ ] **Production TLS and credential cutover** — configure the deployment's certificate and peer roles, coordinate migration/rollback, then verify each live client before retiring shared credentials. The client update does not perform this operational change or implement automatic enrollment/revocation.
-- [ ] **Auth/authz end-to-end** — the mechanism is shipped (`@murmurv2/federation`: roster-backed signed tokens, `authorizeInbound`; broker ingress hook `authorize`). Remaining: the daemon does not read `MURMUR_ENFORCE_AUTH` or build the authorizer from the roster yet, and there is no CLI to mint org-authority tokens. Two small pieces: `murmur-daemon.mjs` wiring (default OFF) and `murmur-auth-token.mjs` (mint / verify), then provision tokens to the peers.
+- [ ] **Auth/authz rollout** — the daemon can enforce roster-backed inbound authorization. Operators still need to provision the trusted roster and sender tokens before enabling it.
 - [ ] **Signed ACK enforcement rollout** — inventory actual receiver versions and legacy ACK writers before deploying; verify signed receipts from every required peer. Unsigned frames cannot settle delivery, including explicit legacy configuration. Production rollout remains separate from this code fix.
 
 *Delivery & observability*
