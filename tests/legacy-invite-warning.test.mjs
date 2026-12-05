@@ -43,20 +43,12 @@ test('legacy invitation entrypoints stop before profile access and point to the 
   }
 });
 
-test('site agent prompts use the canonical invite, join and add-peer file workflow in both languages', async () => {
+test('site agent prompts use the one-command invitation file workflow in both languages', async () => {
   const site = await fs.readFile(path.join(root, 'site', 'index.html'), 'utf8');
   for (const legacy of ['scripts/murmur-invite.mjs', 'scripts/murmur-join.mjs', 'scripts/murmur-add-peer.mjs']) {
     assert.ok(!site.includes(legacy), `site still advertises ${legacy}`);
   }
-  for (const command of [
-    'packages/setup/bin/murmur.mjs invite --out',
-    'packages/setup/bin/murmur.mjs join --agent-id',
-    'packages/setup/bin/murmur.mjs add-peer --reply-file',
-  ]) {
-    assert.equal(site.split(command).length - 1, 2, `${command} must appear once per language`);
-  }
-  // The checkout can prepare the next release while public downloads still serve the
-  // published version. Its guide must follow that download, not an unpublished tag.
+  // Deploy the staged pages with the matching GitHub and npm release.
   const version = site.match(/"softwareVersion":\s*"([^"]+)"/)?.[1];
   assert.ok(version, 'site must declare its published software version');
   assert.ok(site.includes(`blob/v${version}/docs/setup-onboarding.md`),
@@ -74,28 +66,18 @@ test('site agent prompts use the canonical invite, join and add-peer file workfl
     return decode(markup[1]);
   };
   const english = staticPrompt(site, 'English');
-  assert.ok(english.startsWith('Install murmur for me'), 'the English page must carry the English agent prompt');
+  assert.ok(english.startsWith('Help me accept my Murmur invitation'), 'the English page must carry the English agent prompt');
   const russian = staticPrompt(russianPage, 'Russian');
-  assert.ok(russian.startsWith('Поставь мне murmur'), 'the Russian page must carry the Russian agent prompt');
+  assert.ok(russian.startsWith('Помоги принять приглашение Murmur'), 'the Russian page must carry the Russian agent prompt');
   // The Russian source stays one JavaScript template string; it quotes commands in
   // escaped backticks (\`), so the string ends at the first backtick that is not escaped.
   const scripted = [...site.matchAll(/prompt: `((?:\\[\s\S]|[^`\\])*)`/g)].map(match => match[1]);
   assert.equal(scripted.length, 1, 'only the Russian prompt is a JavaScript string');
-  assert.ok(scripted[0].startsWith('Поставь мне murmur'), 'scripted prompt must be the Russian agent prompt');
-  const prompts = [english, russian];
-  assert.equal(prompts.length, 2, 'English and Russian prompts must both be present');
-  for (const prompt of prompts) {
-    const ordered = [
-      'murmur.mjs init --agent-id',
-      'murmur.mjs invite --out',
-      'murmur.mjs join --agent-id',
-      'murmur.mjs add-peer --reply-file',
-      'murmur.mjs service install --data-dir',
-      'murmur.mjs service start --data-dir',
-      'murmur.mjs clients detect',
-      'murmur.mjs clients configure',
-    ].map(command => prompt.indexOf(command));
-    assert.ok(ordered.every(index => index >= 0), 'prompt is missing a canonical setup phase');
-    assert.deepEqual(ordered, [...ordered].sort((a, b) => a - b), 'pairing must finish before daemon and client startup');
+  assert.ok(scripted[0].startsWith('Помоги принять приглашение Murmur'), 'scripted prompt must be the Russian agent prompt');
+  for (const prompt of [english, russian]) {
+    assert.match(prompt, /murmur connect --invite-file/);
+    assert.doesNotMatch(prompt, /murmur(?:\.mjs)? (?:join|init|service install|clients configure)\b/);
+    assert.ok(prompt.indexOf('murmur connect --invite-file') < prompt.indexOf('MURMUR-REPLY'),
+      'accept the private invitation before asking the person to return the Reply');
   }
 });

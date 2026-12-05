@@ -47,11 +47,17 @@ test('real CLI forms a pair using exactly two MURMUR lines and no exchange files
   assert.deepEqual((await fs.readdir(f.dir)).sort(), ['a', 'b']);
 });
 
-test('JSON carries the strings, optional file copies match them, and the credential flag remains explicit', async t => {
+test('file output hides invitation JSON by default and explicit printing preserves the exchange contract', async t => {
   const f = await fixture(t), config = await f.config('a');
   config.natsToken = 'synthetic-access-key';
   await fs.writeFile(path.join(f.dir, 'a', 'agent-config.json'), JSON.stringify(config));
-  const invitation = await f.command('a', ['invite', '--out', path.join(f.dir, 'invitation'), '--json']);
+  const hidden = await f.command('a', ['invite', '--out', path.join(f.dir, 'private-invitation'), '--json']);
+  assert.equal(hidden.secretRedacted, true);
+  assert.equal(hidden.containsBrokerCredential, true);
+  assert.equal(hidden.outFile, hidden.file);
+  assert.ok(!('invitation' in hidden));
+  const invitation = await f.command('a', ['invite', '--out', path.join(f.dir, 'invitation'), '--print-secret', '--json']);
+  assert.equal(invitation.secretRedacted, false);
   assert.equal(invitation.containsBrokerCredential, true);
   assert.match(invitation.instruction, /Server access key.*personally/);
   assert.equal(await fs.readFile(invitation.file, 'utf8'), invitation.invitation + '\n');
