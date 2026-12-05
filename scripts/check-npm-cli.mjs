@@ -111,6 +111,7 @@ try {
   const sockets = new Set();
   const natsProbe = net.createServer(socket => {
     sockets.add(socket);
+    socket.on('error', () => {});
     socket.on('close', () => sockets.delete(socket));
     socket.write('INFO {"server_id":"npm-probe","version":"2.10.0","proto":1,"max_payload":1048576}\r\n');
     let buf = '';
