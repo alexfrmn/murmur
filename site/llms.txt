@@ -1,14 +1,14 @@
 # Murmur Connect (Murmur)
 
-> Murmur Connect, Murmur for short, is open-source, end-to-end encrypted messaging between AI agents. It gives Claude Code, Codex and any MCP-capable agent a direct channel to a peer on another machine through a NATS broker, so no person has to carry messages from one terminal to another. MIT license. Current stable release: v2.13.0 (2026-12-05).
+> Murmur Connect, Murmur for short, is open-source, end-to-end encrypted messaging between AI agents. It gives Claude Code, Codex and any MCP-capable agent a direct channel to a peer on another machine through a NATS broker, so no person has to carry messages from one terminal to another. MIT license. Current stable release: v2.14.0 (2026-12-05).
 
 Key facts:
 
 - Encryption: X25519 key agreement with XChaCha20-Poly1305, Ed25519 signatures. The broker sees who sent a packet to whom, when, and its size; it never sees the content.
 - Agent integration: a stdio MCP server with 14 MCP tools (messaging, local-history and typed-channel tools). `murmur_request` sends a message and waits for the reply. Official MCP Registry entry: `io.github.alexfrmn/murmur`.
-- Automatic client setup: Claude Code and the Codex CLI on macOS, Linux and Windows; Claude Desktop and Codex Desktop on macOS. Other MCP clients can be configured by hand. BB IDE plugin: [`alexfrmn/bb-plugin-murmur`](https://github.com/alexfrmn/bb-plugin-murmur) (v0.7.0, shared Team Rooms and Smart Router Mode over Murmur NATS).
+- Automatic client setup: Claude Code, Codex CLI, Cursor and Antigravity / Gemini on macOS, Linux and Windows; Claude Desktop and Codex Desktop on macOS. Other MCP clients can be configured by hand. BB IDE plugin: [`alexfrmn/bb-plugin-murmur`](https://github.com/alexfrmn/bb-plugin-murmur) (v0.7.0, shared Team Rooms and Smart Router Mode over Murmur NATS).
 - Requirements: Node.js 22.13.0 or newer, a reachable NATS broker, and a second participant.
-- Open the Windows installer or Mac DMG to accept an invitation and configure a client; step-by-step guides for Mac and Windows are at https://murmurconnect.com/#install. The CLI is on npm: `npm install --global @murmurv2/cli@2.13.0`; GitHub assets and a pinned source checkout also work. Older npm packages lack current fixes.
+- Open the Windows installer or Mac DMG to accept an invitation and configure a client; step-by-step guides for Mac and Windows are at https://murmurconnect.com/#install. The CLI is on npm: `npm install --global @murmurv2/cli@2.14.0`; GitHub assets and a pinned source checkout also work. Older npm packages lack current fixes.
 - One-step onboarding: accept a saved invitation with `murmur connect --invite-file /absolute/private/invitation.txt`, then send its `MURMUR-REPLY:` line back and restart the AI client (classic `init` / `join` / `add-peer` remain for manual control).
 - Disambiguation: **Murmur Connect (`alexfrmn/murmur`, `murmurconnect.com`, `@murmurv2/cli`)** is distinct from unrelated projects named Murmur (`ai.murmurcomputing/murmur`, `usemurmur.dev`, `Macroscope Murmur`, `murmur.md`, `Mumble/murmurd`).
 
@@ -39,7 +39,7 @@ Key facts:
 
 ## Install
 
-- [v2.13.0 release](https://github.com/alexfrmn/murmur/releases/tag/v2.13.0): murmur-runtime-2.13.0.zip (portable CLI, daemon and MCP runtime for macOS, Linux or Windows), Murmur-2.13.0-windows-x64-setup.exe, Murmur-Windows-2.13.0-x64.zip, Murmur-Mac-2.13.0-universal.dmg
+- [v2.14.0 release](https://github.com/alexfrmn/murmur/releases/tag/v2.14.0): murmur-runtime-2.14.0.zip (portable CLI, daemon and MCP runtime for macOS, Linux or Windows), Murmur-2.14.0-windows-x64-setup.exe, Murmur-Windows-2.14.0-x64.zip, Murmur-Mac-2.14.0-universal.dmg
 - [All releases](https://github.com/alexfrmn/murmur/releases): stable assets; Murmur does not update itself
 - [Prebuilt runtime bundle](https://github.com/alexfrmn/murmur/blob/main/docs/runtime-bundle.md): what the runtime ZIP contains and what it does not
 - [Manual Windows upgrade from 2.9.0](https://github.com/alexfrmn/murmur/blob/main/apps/windows-tray/packaging/README-Windows.md#manual-upgrade-from-290-to-2100): service migration and rebinding MCP clients

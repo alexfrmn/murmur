@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { SQLiteDedupeOutboxStore, SQLiteMessageStore, stableEnvelopePayload, resolveMessageSubject, resolveInstallation, installationStorePath } from "@murmurv2/core";
+import { SQLiteDedupeOutboxStore, SQLiteMessageStore, stableEnvelopePayload, resolveMessageSubject, resolveInstallation, installationStorePath, normalizeAuthor } from "@murmurv2/core";
 import { encryptPayload, signEnvelope } from "@murmurv2/security";
 import { readPrivateJson } from "./secure-state.mjs";
 
@@ -106,6 +106,9 @@ try {
     signature: "",
     ...routing,
   };
+  // The caller says how it sends (an automatic responder sets MURMUR_AUTHOR_KIND=auto); otherwise unknown.
+  const author = normalizeAuthor({ kind: process.env.MURMUR_AUTHOR_KIND, app: process.env.MURMUR_AUTHOR_APP ?? "shell" });
+  if (author) envelope.author = author;
   envelope.signature = await signEnvelope(
     stableEnvelopePayload(envelope),
     cfg.keys.signing.privateKey,
@@ -130,6 +133,7 @@ try {
     createdAt,
     transport: "nats",
     ...routing,
+    author,
   });
 
   process.stdout.write(

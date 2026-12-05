@@ -7,10 +7,12 @@ import { defaultProfileDir, resolveContext } from './paths.js';
 import { readStatus } from './status.js';
 import type { ClientDetection, PlatformAdapter, ServiceContext } from './types.js';
 
-const automaticClients = new Set(['claude-code', 'codex-cli', 'codex-desktop']);
+const automaticClients = new Set(['claude-code', 'codex-cli', 'codex-desktop', 'cursor', 'gemini']);
 const clientIds = new Map<string, ClientDetection['id']>([
   ['claude-code', 'claude-code'], ['claude-desktop', 'claude-desktop'],
   ['codex-cli', 'codex-cli'], ['codex', 'codex-desktop'],
+  ['cursor', 'cursor'], ['gemini', 'gemini'],
+  ['antigravity', 'gemini'], ['agy', 'gemini'],
 ]);
 
 function defaultAgentId(): string {

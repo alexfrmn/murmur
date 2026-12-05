@@ -242,6 +242,9 @@ function sendMurmur(args, inbound, replyText) {
   const env = {
     ...process.env,
     DATA_DIR: path.dirname(args.db),
+    // The reply is Codex's: the envelope reports it (unsigned author hint).
+    MURMUR_AUTHOR_KIND: "assistant",
+    MURMUR_AUTHOR_APP: "codex",
   };
   try {
     writeFileSync(replyFile, replyText, { mode: 0o600 });

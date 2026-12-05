@@ -377,10 +377,10 @@
       "image": "https://murmurconnect.com/og.png?v=20260925-1",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Windows, Linux",
-      "softwareVersion": "2.13.0",
+      "softwareVersion": "2.14.0",
       "softwareRequirements": "Node.js 22.13.0 или новее",
-      "downloadUrl": "https://github.com/alexfrmn/murmur/releases/tag/v2.13.0",
-      "releaseNotes": "https://github.com/alexfrmn/murmur/releases/tag/v2.13.0",
+      "downloadUrl": "https://github.com/alexfrmn/murmur/releases/tag/v2.14.0",
+      "releaseNotes": "https://github.com/alexfrmn/murmur/releases/tag/v2.14.0",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "offers": {
@@ -475,7 +475,7 @@
       "name": "как это поставить?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "скачайте установщик Windows или DMG для Mac из последнего релиза на GitHub, откройте Murmur и следуйте его окну: примите приглашение или пригласите коллегу, затем выберите помощника. пошаговая инструкция — в разделе об установке выше. на той же странице релиза есть переносимые ZIP для Windows и для командной строки. инструменты командной строки есть и в npm: npm install --global @murmurv2/cli@2.13.0. для любого пути нужны Node.js 22.13.0 или новее, доступ к серверу и коллега на другой стороне. установка службы Windows отдельно запросит повышение прав."
+        "text": "скачайте установщик Windows или DMG для Mac из последнего релиза на GitHub, откройте Murmur и следуйте его окну: примите приглашение или пригласите коллегу, затем выберите помощника. пошаговая инструкция — в разделе об установке выше. на той же странице релиза есть переносимые ZIP для Windows и для командной строки. инструменты командной строки есть и в npm: npm install --global @murmurv2/cli@2.14.0. для любого пути нужны Node.js 22.13.0 или новее, доступ к серверу и коллега на другой стороне. установка службы Windows отдельно запросит повышение прав."
       }
     },
     {
@@ -609,7 +609,7 @@
   <div class="wrap">
     <span class="tag" data-i18n="warningTag">перед загрузкой</span>
     <h2><span data-i18n="warningTitle1">неподписанная сборка</span><br><span data-i18n="warningTitle2">вызовет предупреждение при первом запуске</span></h2>
-    <p class="lead" data-i18n="warningLead">v2.13.0 включает установщик Windows, ZIP для Windows, DMG для macOS и ZIP с инструментами командной строки. для всех нужен внешний Node.js 22.13.0 или новее. наблюдения о первом открытии ниже сделаны на файлах 2.12.0 в проверке 29 сентября 2026 и относятся только к указанной ОС и артефакту; предупреждение не доказывает безопасность файла.</p>
+    <p class="lead" data-i18n="warningLead">v2.14.0 включает установщик Windows, ZIP для Windows, DMG для macOS и ZIP с инструментами командной строки. для всех нужен внешний Node.js 22.13.0 или новее. наблюдения о первом открытии ниже сделаны на файлах 2.12.0 в проверке 29 сентября 2026 и относятся только к указанной ОС и артефакту; предупреждение не доказывает безопасность файла.</p>
 
     <div class="notice-grid">
       <article class="notice">
@@ -629,7 +629,7 @@
       </article>
     </div>
 
-    <p class="after"><a href="https://github.com/alexfrmn/murmur/releases/tag/v2.13.0" data-i18n="releaseLink">откройте страницу релиза v2.13.0</a><span data-i18n="releaseAssets">: для приложения Windows выберите `Murmur-2.13.0-windows-x64-setup.exe`, для macOS — `Murmur-Mac-2.13.0-universal.dmg`, для переносимого приложения Windows — `Murmur-Windows-2.13.0-x64.zip`, а для командной строки, службы и MCP-сервера — `murmur-runtime-2.13.0.zip`. Автоматические архивы GitHub Source code не являются готовыми сборками.</span></p>
+    <p class="after"><a href="https://github.com/alexfrmn/murmur/releases/tag/v2.14.0" data-i18n="releaseLink">откройте страницу релиза v2.14.0</a><span data-i18n="releaseAssets">: для приложения Windows выберите `Murmur-2.14.0-windows-x64-setup.exe`, для macOS — `Murmur-Mac-2.14.0-universal.dmg`, для переносимого приложения Windows — `Murmur-Windows-2.14.0-x64.zip`, а для командной строки, службы и MCP-сервера — `murmur-runtime-2.14.0.zip`. Автоматические архивы GitHub Source code не являются готовыми сборками.</span></p>
     <p class="after"><span data-i18n="manualUpdatePrefix">Murmur не обновляет себя сам. Пользователям существующей службы Windows нужно выполнить</span>
        <a href="https://github.com/alexfrmn/murmur/blob/main/apps/windows-tray/packaging/README-Windows.md#manual-upgrade-from-290-to-2100" data-i18n="windowsUpgradeLink">инструкцию по ручному обновлению</a><span data-i18n="manualUpdateSuffix">: если пользуетесь треем, оставьте его открытым до завершения Служба → Остановить → Удалить, затем выйдите и запустите установщик. Если трей уже закрыт, удалите службу старым CLI. Сохраните ту же личность и имя службы; не запускайте init или join заново. Переподключите каждого помощника новым CLI с --replace, перезапустите его и получите ответ перед удалением старого комплекта. Для других файлов следуйте инструкции из комплекта.</span></p>
   </div>
@@ -790,9 +790,9 @@
     <span class="tag" data-i18n="installTag">установка из терминала</span>
     <h2><span data-i18n="installTitle1">отдайте это</span><br><span data-i18n="installTitle2">своему помощнику</span></h2>
     <p class="lead" data-i18n="installLead">вставьте промпт ниже в Claude Code, Codex или Cursor. Помощник примет сохранённое приглашение, открывать терминал самому не нужно. Требуется Node.js 22.13.0 или новее.</p>
-    <p class="after" data-i18n="releaseStamp">Обновлено 5 декабря 2026 · Murmur 2.13.0</p>
-    <p data-i18n="stableRelease">Текущий стабильный релиз: v2.13.0 (2026-12-05)</p>
-    <p class="after"><!--email_off--><code>npm install --global @murmurv2/cli@2.13.0</code><!--/email_off--></p>
+    <p class="after" data-i18n="releaseStamp">Обновлено 5 декабря 2026 · Murmur 2.14.0</p>
+    <p data-i18n="stableRelease">Текущий стабильный релиз: v2.14.0 (2026-12-05)</p>
+    <p class="after"><!--email_off--><code>npm install --global @murmurv2/cli@2.14.0</code><!--/email_off--></p>
     <p class="after"><code>murmur connect --invite-file /absolute/private/invitation.txt</code></p>
 
     <div class="promptbox">
@@ -800,14 +800,14 @@
         <span data-i18n="promptLabel">промпт для помощника</span>
         <button class="chip" id="copy" data-copy-target="prompt" type="button" data-i18n="copy" aria-live="polite">скопировать</button>
       </div>
-      <!--email_off--><pre id="prompt">Помоги принять приглашение Murmur на этом компьютере. Спроси путь к сохранённому файлу, а не его содержимое. Проверь, что доступен Node.js 22.13.0 или новее. Если нужно, установи @murmurv2/cli@2.13.0 в постоянное место, затем выполни `murmur connect --invite-file` с моим путём. Не печатай и не загружай приглашение. Если у меня уже есть личность Murmur, спроси, какую Личность использовать. Для Cursor укажи --client none и помоги добавить MCP-сервер stdio с установленной командой murmur и аргументами mcp serve --data-dir и путём из результата connect. Не заменяй настройки и объясни, если службе нужны права администратора. Покажи строку `MURMUR-REPLY` для отправителя и скажи, какой шаг ещё требует внимания. Напомни перезапустить помощника.</pre><!--/email_off-->
+      <!--email_off--><pre id="prompt">Помоги принять приглашение Murmur на этом компьютере. Спроси путь к сохранённому файлу, а не его содержимое. Проверь, что доступен Node.js 22.13.0 или новее. Если нужно, установи @murmurv2/cli@2.14.0 в постоянное место, затем выполни `murmur connect --invite-file` с моим путём. Не печатай и не загружай приглашение. Если у меня уже есть личность Murmur, спроси, какую Личность использовать. Для Cursor укажи --client none и помоги добавить MCP-сервер stdio с установленной командой murmur и аргументами mcp serve --data-dir и путём из результата connect. Не заменяй настройки и объясни, если службе нужны права администратора. Покажи строку `MURMUR-REPLY` для отправителя и скажи, какой шаг ещё требует внимания. Напомни перезапустить помощника.</pre><!--/email_off-->
     </div>
 
     <p class="after"><b data-i18n="inviteWarning">приглашение передавайте как пароль.</b>
        <span data-i18n="inviteBody">в приглашении лежит адрес сервера вместе с токеном: тот, к кому оно попадёт, сможет подключиться к серверу. отправляйте его только тому, кому доверяете, по личному каналу — не в общий чат.</span></p>
 
     <p class="after"><span data-i18n="manualPrefix">если хочется руками — те же шаги расписаны в</span>
-       <a href="https://github.com/alexfrmn/murmur/blob/v2.13.0/docs/setup-onboarding.md" data-i18n="manualLink">канонической инструкции по подключению</a>.</p>
+       <a href="https://github.com/alexfrmn/murmur/blob/v2.14.0/docs/setup-onboarding.md" data-i18n="manualLink">канонической инструкции по подключению</a>.</p>
   </div>
 </section>
 
@@ -870,7 +870,7 @@
       </div>
       <div class="fact">
         <h3 data-i18n="faq6q">как это поставить?</h3>
-        <!--email_off--><p data-i18n="faq6a">скачайте установщик Windows или DMG для Mac из последнего релиза на GitHub, откройте Murmur и следуйте его окну: примите приглашение или пригласите коллегу, затем выберите помощника. пошаговая инструкция — в разделе об установке выше. на той же странице релиза есть переносимые ZIP для Windows и для командной строки. инструменты командной строки есть и в npm: npm install --global @murmurv2/cli@2.13.0. для любого пути нужны Node.js 22.13.0 или новее, доступ к серверу и коллега на другой стороне. установка службы Windows отдельно запросит повышение прав.</p><!--/email_off-->
+        <!--email_off--><p data-i18n="faq6a">скачайте установщик Windows или DMG для Mac из последнего релиза на GitHub, откройте Murmur и следуйте его окну: примите приглашение или пригласите коллегу, затем выберите помощника. пошаговая инструкция — в разделе об установке выше. на той же странице релиза есть переносимые ZIP для Windows и для командной строки. инструменты командной строки есть и в npm: npm install --global @murmurv2/cli@2.14.0. для любого пути нужны Node.js 22.13.0 или новее, доступ к серверу и коллега на другой стороне. установка службы Windows отдельно запросит повышение прав.</p><!--/email_off-->
       </div>
       <div class="fact">
         <h3 data-i18n="faq7q">я подключил помощника в приложении, а он не видит Murmur</h3>
@@ -995,7 +995,7 @@ const I18N = {
     minute5Title: "ask a live question",
     minute5Body: "connect your assistant as described below, then ask it a question for your colleague’s assistant. if automatic wake-up is not configured and verified, your colleague must ask their assistant to read the Murmur inbox and reply. merely opening Claude Chat does not start a reply.",
     warningTag: 'before you download', warningTitle1: 'unsigned builds', warningTitle2: 'trigger a first-open warning',
-    warningLead: 'v2.13.0 provides a Windows installer, a Windows ZIP, a macOS DMG and a ZIP with the command-line tools. all require external Node.js 22.13.0 or newer. the first-open observations below come from the 2.12.0 files checked on 29 September 2026 and apply only to the stated OS and artifact; a warning does not prove file safety.',
+    warningLead: 'v2.14.0 provides a Windows installer, a Windows ZIP, a macOS DMG and a ZIP with the command-line tools. all require external Node.js 22.13.0 or newer. the first-open observations below come from the 2.12.0 files checked on 29 September 2026 and apply only to the stated OS and artifact; a warning does not prove file safety.',
     macWarningTitle: 'macOS: allow the app in System Settings',
     macTested: 'tested on macOS 26.6 with the 2.12.0 DMG, 29 September 2026',
     macDialog: 'The observed dialog was in Russian. Translation, not exact English system wording: “The file ‘Murmur’ was not opened.” Apple says it could not verify that the file is free of malware that may harm your Mac or your privacy.',
@@ -1006,15 +1006,15 @@ const I18N = {
     winDialog: 'Exact observed dialog: “Open File - Security Warning” — “The publisher could not be verified. Are you sure you want to run this software?” — “Unknown Publisher” — Run / Cancel.',
     winSteps: 'Choose Run only if this is the file you intended to open. In this check the person ran the installer as administrator by choice; it completed without changing security settings.',
     winScope: 'Limited to that Windows 10 path. The per-user install without elevation was not exercised in this check. An unsigned publisher warning is not a safety check.',
-    releaseLink: "open the v2.13.0 release page",
-    releaseAssets: ": choose `Murmur-2.13.0-windows-x64-setup.exe` for the Windows app, `Murmur-Mac-2.13.0-universal.dmg` for macOS, `Murmur-Windows-2.13.0-x64.zip` for portable Windows use, or `murmur-runtime-2.13.0.zip` for the command line, the service and the MCP server. GitHub’s generated Source code archives are not prebuilt packages.",
+    releaseLink: "open the v2.14.0 release page",
+    releaseAssets: ": choose `Murmur-2.14.0-windows-x64-setup.exe` for the Windows app, `Murmur-Mac-2.14.0-universal.dmg` for macOS, `Murmur-Windows-2.14.0-x64.zip` for portable Windows use, or `murmur-runtime-2.14.0.zip` for the command line, the service and the MCP server. GitHub’s generated Source code archives are not prebuilt packages.",
     manualUpdatePrefix: 'Murmur does not update itself. Existing Windows service users must follow the',
     windowsUpgradeLink: 'manual upgrade steps',
     manualUpdateSuffix: ": if using the tray, keep it open until Service → Stop → Remove finishes, then quit it and run the installer. If the tray is already closed, use the old CLI to uninstall the service. Preserve the same identity and service name; do not run init or join again. Reconnect each configured assistant with the new CLI and --replace, reload it, and confirm a returned message before removing the old bundle. For other assets, follow the packaged instructions.",
     installTag: 'install from the terminal', installTitle1: 'hand this', installTitle2: 'to your assistant',
     installLead: "paste the prompt below into Claude Code, Codex or Cursor. Your assistant can accept a saved invitation without you opening a terminal. Node.js 22.13.0 or newer is required.",
-    releaseStamp: "Updated 5 December 2026 · Murmur 2.13.0",
-    stableRelease: "Current stable release: v2.13.0 (2026-12-05)",
+    releaseStamp: "Updated 5 December 2026 · Murmur 2.14.0",
+    stableRelease: "Current stable release: v2.14.0 (2026-12-05)",
     promptLabel: 'prompt for your assistant', copy: 'copy', copied: 'copied',
     inviteWarning: 'treat an invitation like a password.',
     inviteBody: 'the invitation contains the server address and may include an access key. anyone who gets a key can connect to the server. send it only to someone you trust, through a private channel — never in a public chat.',
@@ -1047,7 +1047,7 @@ const I18N = {
     faq5q: 'is it free and open source?',
     faq5a: 'yes. murmur is open source under the MIT license: free to use, change, and share. the code, releases and documentation are on GitHub at github.com/alexfrmn/murmur.',
     faq6q: 'how do I install it?',
-    faq6a: "download the Windows installer or the Mac DMG from the latest release on GitHub, open Murmur and follow its window: accept an invitation or invite a colleague, then choose your assistant. step-by-step instructions are in the installation section above. the same release page has portable ZIPs for Windows and for the command line. the command-line tools are also on npm: npm install --global @murmurv2/cli@2.13.0. every path needs Node.js 22.13.0 or newer, access to a server and a colleague to pair with. installing the Windows service requests elevation separately.",
+    faq6a: "download the Windows installer or the Mac DMG from the latest release on GitHub, open Murmur and follow its window: accept an invitation or invite a colleague, then choose your assistant. step-by-step instructions are in the installation section above. the same release page has portable ZIPs for Windows and for the command line. the command-line tools are also on npm: npm install --global @murmurv2/cli@2.14.0. every path needs Node.js 22.13.0 or newer, access to a server and a colleague to pair with. installing the Windows service requests elevation separately.",
     faq7q: 'I connected an assistant in the app, but it does not see Murmur',
     faq7a: 'restart the assistant: an open chat keeps its old tool list. Claude Desktop and Claude Code read different settings files, and the Code tab inside Claude Desktop is Claude Code, so connect each one you use. in the check on 29 September 2026 Codex Desktop on a Mac showed the Murmur tools only after a restart, and Claude Code in the Code tab woke on a letter about 7 seconds after it was sent.',
     schemaBoxes: [
@@ -1162,7 +1162,7 @@ const I18N = {
     minute5Title: "задайте живой вопрос",
     minute5Body: "подключите помощника по инструкции ниже и задайте ему вопрос для помощника коллеги. если автоматическое пробуждение не настроено и не проверено, коллеге нужно попросить своего помощника прочитать входящие Murmur и ответить. простое открытие Claude Chat не запускает ответ.",
     warningTag: 'перед загрузкой', warningTitle1: 'неподписанная сборка', warningTitle2: 'вызовет предупреждение при первом запуске',
-    warningLead: 'v2.13.0 включает установщик Windows, ZIP для Windows, DMG для macOS и ZIP с инструментами командной строки. для всех нужен внешний Node.js 22.13.0 или новее. наблюдения о первом открытии ниже сделаны на файлах 2.12.0 в проверке 29 сентября 2026 и относятся только к указанной ОС и артефакту; предупреждение не доказывает безопасность файла.',
+    warningLead: 'v2.14.0 включает установщик Windows, ZIP для Windows, DMG для macOS и ZIP с инструментами командной строки. для всех нужен внешний Node.js 22.13.0 или новее. наблюдения о первом открытии ниже сделаны на файлах 2.12.0 в проверке 29 сентября 2026 и относятся только к указанной ОС и артефакту; предупреждение не доказывает безопасность файла.',
     macWarningTitle: 'macOS: разрешите приложение в Системных настройках',
     macTested: 'проверено на macOS 26.6 с DMG 2.12.0, 29 сентября 2026',
     macDialog: 'Наблюдавшийся заголовок: «Файл «Murmur» не был открыт». Текст: «Apple не удалось подтвердить, что файл «Murmur» не содержит вредоносного ПО, которое может нанести вред Вашему Mac или конфиденциальности Ваших данных». Кнопки: «Переместить в Корзину», «Готово», «Справка».',
@@ -1173,15 +1173,15 @@ const I18N = {
     winDialog: 'Точный текст наблюдавшегося англоязычного диалога: “Open File - Security Warning” — “The publisher could not be verified. Are you sure you want to run this software?” — “Unknown Publisher” — Run / Cancel.',
     winSteps: 'Нажимайте Run, только если это тот файл, который вы собирались открыть. В этой проверке установщик по своему выбору запустили от администратора; он завершился без изменения настроек безопасности.',
     winScope: 'Только для этого пути на Windows 10. Установка для одного пользователя без повышения прав в этой проверке не проходилась. Предупреждение о неизвестном издателе — не проверка безопасности.',
-    releaseLink: "откройте страницу релиза v2.13.0",
-    releaseAssets: ": для приложения Windows выберите `Murmur-2.13.0-windows-x64-setup.exe`, для macOS — `Murmur-Mac-2.13.0-universal.dmg`, для переносимого приложения Windows — `Murmur-Windows-2.13.0-x64.zip`, а для командной строки, службы и MCP-сервера — `murmur-runtime-2.13.0.zip`. Автоматические архивы GitHub Source code не являются готовыми сборками.",
+    releaseLink: "откройте страницу релиза v2.14.0",
+    releaseAssets: ": для приложения Windows выберите `Murmur-2.14.0-windows-x64-setup.exe`, для macOS — `Murmur-Mac-2.14.0-universal.dmg`, для переносимого приложения Windows — `Murmur-Windows-2.14.0-x64.zip`, а для командной строки, службы и MCP-сервера — `murmur-runtime-2.14.0.zip`. Автоматические архивы GitHub Source code не являются готовыми сборками.",
     manualUpdatePrefix: 'Murmur не обновляет себя сам. Пользователям существующей службы Windows нужно выполнить',
     windowsUpgradeLink: 'инструкцию по ручному обновлению',
     manualUpdateSuffix: ": если пользуетесь треем, оставьте его открытым до завершения Служба → Остановить → Удалить, затем выйдите и запустите установщик. Если трей уже закрыт, удалите службу старым CLI. Сохраните ту же личность и имя службы; не запускайте init или join заново. Переподключите каждого помощника новым CLI с --replace, перезапустите его и получите ответ перед удалением старого комплекта. Для других файлов следуйте инструкции из комплекта.",
     installTag: 'установка из терминала', installTitle1: 'отдайте это', installTitle2: 'своему помощнику',
     installLead: "вставьте промпт ниже в Claude Code, Codex или Cursor. Помощник примет сохранённое приглашение, открывать терминал самому не нужно. Требуется Node.js 22.13.0 или новее.",
-    releaseStamp: "Обновлено 5 декабря 2026 · Murmur 2.13.0",
-    stableRelease: "Текущий стабильный релиз: v2.13.0 (2026-12-05)",
+    releaseStamp: "Обновлено 5 декабря 2026 · Murmur 2.14.0",
+    stableRelease: "Текущий стабильный релиз: v2.14.0 (2026-12-05)",
     promptLabel: 'промпт для помощника', copy: 'скопировать', copied: 'скопировано',
     inviteWarning: 'приглашение передавайте как пароль.',
     inviteBody: 'в приглашении лежит адрес сервера вместе с токеном: тот, к кому оно попадёт, сможет подключиться к серверу. отправляйте его только тому, кому доверяете, по личному каналу — не в общий чат.',
@@ -1214,7 +1214,7 @@ const I18N = {
     faq5q: 'это бесплатно и с открытым кодом?',
     faq5a: 'да. murmur — открытый код под лицензией MIT: можно брать, менять и использовать свободно. код, релизы и документация лежат на GitHub: github.com/alexfrmn/murmur.',
     faq6q: 'как это поставить?',
-    faq6a: "скачайте установщик Windows или DMG для Mac из последнего релиза на GitHub, откройте Murmur и следуйте его окну: примите приглашение или пригласите коллегу, затем выберите помощника. пошаговая инструкция — в разделе об установке выше. на той же странице релиза есть переносимые ZIP для Windows и для командной строки. инструменты командной строки есть и в npm: npm install --global @murmurv2/cli@2.13.0. для любого пути нужны Node.js 22.13.0 или новее, доступ к серверу и коллега на другой стороне. установка службы Windows отдельно запросит повышение прав.",
+    faq6a: "скачайте установщик Windows или DMG для Mac из последнего релиза на GitHub, откройте Murmur и следуйте его окну: примите приглашение или пригласите коллегу, затем выберите помощника. пошаговая инструкция — в разделе об установке выше. на той же странице релиза есть переносимые ZIP для Windows и для командной строки. инструменты командной строки есть и в npm: npm install --global @murmurv2/cli@2.14.0. для любого пути нужны Node.js 22.13.0 или новее, доступ к серверу и коллега на другой стороне. установка службы Windows отдельно запросит повышение прав.",
     faq7q: 'я подключил помощника в приложении, а он не видит Murmur',
     faq7a: 'перезапустите помощника: открытый чат держит старый список инструментов. Claude Desktop и Claude Code читают разные файлы настроек, а вкладка Code внутри Claude Desktop — это Claude Code, поэтому подключайте каждого, кем пользуетесь. в проверке 29 сентября 2026 Codex Desktop на Mac показал инструменты Murmur только после перезапуска, а Claude Code во вкладке Code проснулся от письма примерно через 7 секунд после отправки.',
     schemaBoxes: [
@@ -1225,7 +1225,7 @@ const I18N = {
       { x: 970, w: 190, t: 'помощник коллеги', s: 'на другой машине' }
     ],
     cipher: 'шифр', plain: 'текст', agentA: 'помощник А', agentB: 'помощник B',
-    prompt: `Помоги принять приглашение Murmur на этом компьютере. Спроси путь к сохранённому файлу, а не его содержимое. Проверь, что доступен Node.js 22.13.0 или новее. Если нужно, установи @murmurv2/cli@2.13.0 в постоянное место, затем выполни \`murmur connect --invite-file\` с моим путём. Не печатай и не загружай приглашение. Если у меня уже есть личность Murmur, спроси, какую Личность использовать. Для Cursor укажи --client none и помоги добавить MCP-сервер stdio с установленной командой murmur и аргументами mcp serve --data-dir и путём из результата connect. Не заменяй настройки и объясни, если службе нужны права администратора. Покажи строку \`MURMUR-REPLY\` для отправителя и скажи, какой шаг ещё требует внимания. Напомни перезапустить помощника.`
+    prompt: `Помоги принять приглашение Murmur на этом компьютере. Спроси путь к сохранённому файлу, а не его содержимое. Проверь, что доступен Node.js 22.13.0 или новее. Если нужно, установи @murmurv2/cli@2.14.0 в постоянное место, затем выполни \`murmur connect --invite-file\` с моим путём. Не печатай и не загружай приглашение. Если у меня уже есть личность Murmur, спроси, какую Личность использовать. Для Cursor укажи --client none и помоги добавить MCP-сервер stdio с установленной командой murmur и аргументами mcp serve --data-dir и путём из результата connect. Не заменяй настройки и объясни, если службе нужны права администратора. Покажи строку \`MURMUR-REPLY\` для отправителя и скажи, какой шаг ещё требует внимания. Напомни перезапустить помощника.`
   }
 };
 

@@ -169,7 +169,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
     <span class="tag">guide — wake-up</span>
     <h1>Wake-up: an idle Claude Code session answers when a message arrives</h1>
     <p class="lead">Delivery puts a contact’s message into the Murmur store on your computer; wake-up makes your assistant start a turn and read it without anyone typing. In Claude Code, Murmur does this with a Stop hook: after each turn the hook watches the store, for eight hours from 2.12.0 (about ten minutes in 2.11.0), and when a message arrives it exits with code 2, which Claude Code’s <code>asyncRewake</code> option turns into a new turn of the idle session. In the Codex CLI, the Murmur service connects to <code>codex app-server</code> over a Unix-domain socket and starts a turn on the session’s thread.</p>
-    <p class="updated">Updated 5 December 2026 · Murmur 2.13.0</p>
+    <p class="updated">Updated 5 December 2026 · Murmur 2.14.0</p>
   </div>
 </section>
 
@@ -344,7 +344,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
       <a href="../compare/">compared<span>Murmur next to other ways to connect coding assistants</span></a>
       <a href="../#install">install<span>the app on Mac or Windows, step by step</span></a>
     </div>
-    <p class="more">Sources: <a href="https://github.com/alexfrmn/murmur/blob/main/docs/wake-native.md"><code>wake-native.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.13.0">release v2.13.0</a> — Claude Code <a href="https://code.claude.com/docs/en/hooks">hooks reference</a></p>
+    <p class="more">Sources: <a href="https://github.com/alexfrmn/murmur/blob/main/docs/wake-native.md"><code>wake-native.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.14.0">release v2.14.0</a> — Claude Code <a href="https://code.claude.com/docs/en/hooks">hooks reference</a></p>
   </div>
 </section>
 

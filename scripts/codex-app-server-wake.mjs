@@ -576,6 +576,9 @@ const sendRelayReply = (peer = {}, payload = {}, finalText = "", { msgId } = {})
         ...process.env,
         DATA_DIR: peer.dataDir,
         MURMUR_STORE_PATH: peer.storePath,
+        // The relayed reply is Codex's: the envelope reports it (unsigned author hint).
+        MURMUR_AUTHOR_KIND: "assistant",
+        MURMUR_AUTHOR_APP: "codex",
       },
       timeout: 30000,
     },

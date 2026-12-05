@@ -69,13 +69,13 @@ invited you to send an invitation file, and save it somewhere private. You do no
 need to open a terminal or choose an agent ID.
 
 ```text
-Help me accept my Murmur invitation on this computer. Ask me for the path to my saved invitation file, not its contents. Check that Node.js 22.13.0 or newer is available. Install @murmurv2/cli@2.13.0 in a persistent location if needed, then run murmur connect --invite-file with my file path. Do not print or upload the invitation. If I already have a Murmur identity, ask which profile to reuse before creating another. For Cursor, use --client none and guide me through adding a stdio MCP server with the installed murmur executable, arguments mcp serve --data-dir, and the profile path from connect. Do not replace existing client settings or ask for elevation without showing me why. Give me only the resulting MURMUR-REPLY line to send back to the inviter, plus any service or client step that still needs attention. Remind me to restart this AI client.
+Help me accept my Murmur invitation on this computer. Ask me for the path to my saved invitation file, not its contents. Check that Node.js 22.13.0 or newer is available. Install @murmurv2/cli@2.14.0 in a persistent location if needed, then run murmur connect --invite-file with my file path. Do not print or upload the invitation. If I already have a Murmur identity, ask which profile to reuse before creating another. For other MCP clients not configured automatically, use --client none and guide me through adding a stdio MCP server with the installed murmur executable, arguments mcp serve --data-dir, and the profile path from connect. Do not replace existing client settings or ask for elevation without showing me why. Give me only the resulting MURMUR-REPLY line to send back to the inviter, plus any service or client step that still needs attention. Remind me to restart this AI client.
 ```
 
 **Prefer one command?** Install globally and run `murmur connect` (or use `npx` for one-off exchange):
 
 ```sh
-npm install --global @murmurv2/cli@2.13.0
+npm install --global @murmurv2/cli@2.14.0
 murmur connect --invite /absolute/path/to/invite.txt
 ```
 
@@ -98,41 +98,41 @@ separately from the CLI.
 warning is on the website: [murmurconnect.com/#install](https://murmurconnect.com/#install)
 ([по-русски](https://murmurconnect.com/ru/#install)). Below is the path for the CLI and source.
 
-**`@murmurv2/cli@2.13.0` is published on [npmjs](https://www.npmjs.com/package/@murmurv2/cli).** Install the prebuilt CLI with:
+**`@murmurv2/cli@2.14.0` is published on [npmjs](https://www.npmjs.com/package/@murmurv2/cli).** Install the prebuilt CLI with:
 
 ```sh
-npm install --global @murmurv2/cli@2.13.0
+npm install --global @murmurv2/cli@2.14.0
 murmur version --json
 ```
 
 The same release is available as [GitHub release
-assets](https://github.com/alexfrmn/murmur/releases/tag/v2.13.0). The npm CLI needs Node.js 22.13.0+;
+assets](https://github.com/alexfrmn/murmur/releases/tag/v2.14.0). The npm CLI needs Node.js 22.13.0+;
 it includes the daemon, MCP entry and Windows service helper, but no desktop app.
 On Windows PowerShell use `npm.cmd` and `murmur.cmd` if policy blocks the shims.
 Then follow the [CLI invitation steps](packages/setup/README.md), using the same
 absolute profile path throughout; no JSON editing or compilation is needed.
 
-**Choose the v2.13.0 asset for the way you run Murmur.** All assets require an
+**Choose the v2.14.0 asset for the way you run Murmur.** All assets require an
 external Node.js 22.13.0 or newer with working unflagged `node:sqlite`. Download
-them from the [v2.13.0 release page](https://github.com/alexfrmn/murmur/releases/tag/v2.13.0):
+them from the [v2.14.0 release page](https://github.com/alexfrmn/murmur/releases/tag/v2.14.0):
 
 | Asset | Choose it for | Start here |
 |---|---|---|
-| `Murmur-2.13.0-windows-x64-setup.exe` | Windows x64 app with Start menu and login shortcuts | Run the per-user installer, open Murmur and accept an invitation in the app. Service installation requests Windows elevation separately. |
-| `Murmur-Mac-2.13.0-universal.dmg` | macOS 13+ on Intel or Apple Silicon | Follow the image's first-open instructions and the [Mac packaging guide](apps/macos-menubar/packaging/README-Mac.md), then accept an invitation and choose a client in the app. |
-| `Murmur-Windows-2.13.0-x64.zip` | Portable Windows x64 app and native service helper | Extract the whole ZIP, keep its runtime and launchers together, and use `Open-Murmur.cmd`. Follow the bundled README for an existing service. |
-| `murmur-runtime-2.13.0.zip` | Portable CLI, daemon and MCP runtime on macOS, Linux or Windows | Extract the complete `runtime` directory and continue with [Quick Start](#quick-start). Git, npm and a build are not needed on the receiving machine. |
+| `Murmur-2.14.0-windows-x64-setup.exe` | Windows x64 app with Start menu and login shortcuts | Run the per-user installer, open Murmur and accept an invitation in the app. Service installation requests Windows elevation separately. |
+| `Murmur-Mac-2.14.0-universal.dmg` | macOS 13+ on Intel or Apple Silicon | Follow the image's first-open instructions and the [Mac packaging guide](apps/macos-menubar/packaging/README-Mac.md), then accept an invitation and choose a client in the app. |
+| `Murmur-Windows-2.14.0-x64.zip` | Portable Windows x64 app and native service helper | Extract the whole ZIP, keep its runtime and launchers together, and use `Open-Murmur.cmd`. Follow the bundled README for an existing service. |
+| `murmur-runtime-2.14.0.zip` | Portable CLI, daemon and MCP runtime on macOS, Linux or Windows | Extract the complete `runtime` directory and continue with [Quick Start](#quick-start). Git, npm and a build are not needed on the receiving machine. |
 
 GitHub's automatically generated **Source code** ZIP and tar archives are source
 checkouts, not any of the prebuilt assets above.
 
-**Source path: build the pinned v2.13.0 tag.** You need Git and Node.js 22.13.0+.
+**Source path: build the pinned v2.14.0 tag.** You need Git and Node.js 22.13.0+.
 The tag selects the stable source; `git rev-parse HEAD` records its exact commit.
 
 ```text
 git clone https://github.com/alexfrmn/murmur.git
 cd murmur
-git checkout --detach v2.13.0
+git checkout --detach v2.14.0
 git rev-parse HEAD
 ```
 
@@ -174,15 +174,22 @@ Maintainer-only [npm deprecation commands](docs/npm-deprecation-commands.md) are
 prepared for after account recovery. **They have not been executed:** npm clients
 will not display that warning until a maintainer applies the registry deprecations.
 
-## What's New in v2.13
+## What's New in v2.14
+
+- **Conversation & delivery inspector + direct idempotent `murmur send`.** Inspect merged conversations and outbox delivery states with `murmur conversations list|show|read`, inspect live session routing with `murmur routing show`, read unread inbound feeds with `murmur inbox feed`, list active sessions with `murmur sessions list`, manage per-peer auto-reply policies with `murmur autoreply show|enable|disable`, and send directly with `murmur send` (`--msg-id`, `--expect-after`, `--resend-of`).
+- **Unsigned backward-compatible `author` attribution.** Envelopes can carry an optional `author` hint (`person`, `assistant`, or `auto`, with `app` allowlisted across `claude`, `codex`, `gemini`, `cursor`, `murmur-app`, `autoreply`, `shell`) strictly outside `stableEnvelopePayload` and `envelopeDigest` so signatures and ACK digests stay byte-identical with older receivers.
+- **Cursor & Antigravity / Gemini client auto-configure.** `clients detect`, `clients preview|configure`, and `murmur connect` now detect and configure Cursor (`~/.cursor/mcp.json`) and Antigravity / Gemini (`~/.gemini/config/mcp_config.json`, aliases `--client gemini|antigravity|agy`) across Linux, macOS, and Windows.
+- **Standalone Cursor ACP client.** `scripts/cursor-acp-client.mjs` provides a zero-dependency ACP v1 stdio client (`start()`, `createSession()`, `executeTurn()`, `cancel()`, `stop()`, `health()`) with a fail-closed `reject-once` permission guard and `ask` mode default ([`docs/cursor-acp.md`](docs/cursor-acp.md)).
+
+<details>
+<summary>Earlier releases</summary>
+
+### v2.13
 
 - **One-command onboarding.** `murmur connect` accepts a saved file or a pasted invitation, preserves the same identity on repeat runs, starts the owned service and configures detected clients. It saves the reply even when a service or client needs attention.
 - **Private invitation files.** `invite --out` no longer echoes the invitation. Use `--broker-url` to advertise a public address without editing the inviter's profile.
 - **More predictable delivery and wake.** Restricted JetStream clients no longer start advisory DLQ by default (#319). Claude Code replies keep their session binding for seven days by default, even after restart (#313).
 - **Packaged daemon startup fixed** (#318). Optional inbound authorization is available via `MURMUR_ENFORCE_AUTH`, with roster-backed token minting and verification in `scripts/murmur-auth-token.mjs`. Existing deployments are not switched automatically.
-
-<details>
-<summary>Earlier releases</summary>
 
 ### v2.12.1 (GitHub review prerelease)
 
@@ -439,11 +446,15 @@ node $Cli clients detect --data-dir $Profile
 node $Cli clients configure --data-dir $Profile --client claude-code
 ```
 
-Do this on **both machines**, using the installed client ID returned by detection.
+Do this on **both machines**, using the installed client ID returned by detection (`claude-code`, `claude-desktop`, `codex-cli`, `codex-desktop`, `cursor`, or `gemini`; `murmur connect` also accepts `--client antigravity` / `--client agy`).
 Reload both clients after configuration, then have each agent call `murmur_peers`
 to confirm the other participant is listed. The shared writer binds an absolute Node executable, MCP entry and
 the selected profile; it preserves unrelated settings and saves a private backup.
 A conflicting existing Murmur entry requires an explicit `--replace` decision.
+
+You can also inspect conversations, delivery state, and session routing from the CLI:
+`murmur conversations list --data-dir "$PROFILE"`, `murmur conversations show --id ID --data-dir "$PROFILE"`,
+`murmur routing show --data-dir "$PROFILE"`, and `murmur send` (idempotent by `--msg-id`).
 
 After `add-peer`, an already running MCP loads the new peer keys on its next call;
 no client restart is needed for a peer-list change. It refuses unreadable or
@@ -901,7 +912,7 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 - [x] **Versioned protocol spec** — machine-readable schema (`protocol-v1.schema.json`) + prose (`docs/protocol-v1.md`) + compatibility matrix (`docs/protocol-compatibility.md`)
 
 *Distribution*
-- [x] **npm — public** under `@murmurv2/*` (MIT). Registry versions for the v2.13.0 release set: `cli` 2.13.0, `bridge-a2a` 0.2.2, `bridge-murmur` 0.1.3, `bridge-openclaw` 0.1.2, `bridge-telegram` 0.1.2, `broker-nats` 0.3.7, `broker-ws` 0.2.4, `core` 0.6.6, `federation` 0.2.2, `federation-nats` 0.1.2, `mcp-server` 0.2.4, `observability` 0.1.4, `security` 0.1.3.
+- [x] **npm — public** under `@murmurv2/*` (MIT). Registry versions for the v2.14.0 release set: `cli` 2.14.0, `bridge-a2a` 0.2.2, `bridge-murmur` 0.1.3, `bridge-openclaw` 0.1.2, `bridge-telegram` 0.1.2, `broker-nats` 0.3.7, `broker-ws` 0.2.4, `core` 0.6.7, `federation` 0.2.2, `federation-nats` 0.1.2, `mcp-server` 0.2.5, `observability` 0.1.4, `security` 0.1.3.
 
 ### In Progress (next up)
 
@@ -913,10 +924,11 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 - [ ] **Signed ACK enforcement rollout** — inventory actual receiver versions and legacy ACK writers before deploying; verify signed receipts from every required peer. Unsigned frames cannot settle delivery, including explicit legacy configuration. Production rollout remains separate from this code fix.
 
 *Product, signing & UX*
+- [x] **Conversation & delivery inspector + unsigned author attribution** (v2.14.0) — `murmur conversations list|show|read`, `murmur routing show`, `murmur inbox feed`, `murmur sessions list`, `murmur autoreply show|enable|disable`, idempotent `murmur send`, and unsigned `EnvelopeV1.author` attribution (`person` / `assistant` / `auto`).
+- [x] **Multi-runtime MCP auto-configure (Cursor, Antigravity / Gemini) & standalone Cursor ACP client** (v2.14.0) — `clients detect` and `murmur connect --client cursor|gemini|antigravity` auto-configure Cursor and Antigravity / Gemini; `scripts/cursor-acp-client.mjs` provides a standalone ACP v1 stdio client (`docs/cursor-acp.md`).
 - [ ] **macOS Developer ID notarization, Windows Authenticode signing & auto-update** — remove Gatekeeper/SmartScreen first-open friction and enable one-click in-app updates.
 - [ ] **npm OIDC Trusted Publishing** — keyless GitHub Actions OIDC release pipeline replacing IP-allowlisted granular tokens.
-- [ ] **Conversation & delivery inspector + unsigned author attribution** — show which local session owns each thread, label sender path (person / assistant / auto), and run one-click doctor checks without turning Murmur into a human chat app.
-- [ ] **Additional native wake adapters** — Cursor ACP, Gemini Antigravity, and Windsurf alongside Claude Code and Codex.
+- [ ] **Additional native wake adapters** — daemon-supervised Cursor ACP, Gemini Antigravity, and Windsurf wake adapters alongside Claude Code and Codex.
 
 *Delivery & observability*
 - [ ] **Lifecycle events writer** — `message_events` (`queued → delivered → woke → handled → replied`), `recordEvent`, `traceMessage`, `traceConversation` and `stalledOutbound` are in `@murmurv2/core` with tests, and nothing in the daemon or MCP server calls them: after four days and thousands of messages the table holds zero rows. Since v2.9 the receiving side is covered by the durable `wake_status` on each inbound row; "delivered but never answered" on the *outbound* side still has no writer. Wire the four events into the daemon (send / broker ACK / wake settle) and the MCP server (send), then surface `stalledOutbound` next to `murmur_inbox`.

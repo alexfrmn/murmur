@@ -28,7 +28,7 @@ export interface ServiceSnapshot {
 }
 
 export interface ClientDetection {
-  id: "claude-code" | "claude-desktop" | "codex-cli" | "codex-desktop";
+  id: "claude-code" | "claude-desktop" | "codex-cli" | "codex-desktop" | "cursor" | "gemini";
   installed: boolean;
   configPath: string | null;
   format: "json" | "toml";

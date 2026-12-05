@@ -44,6 +44,11 @@ export interface EnvelopeV1 {
    *  auth/authz #47 PR-D. Absent on un-authenticated envelopes — those sign
    *  byte-identically to before this field existed. */
   authToken?: string;
+  /** Who sent the letter, as the sending client reports it: a person in an app, an assistant
+   *  (Claude, Codex, Gemini, Cursor) or an automatic responder. Deliberately OUTSIDE the signed
+   *  payload, so older receivers verify unchanged; receivers treat it as an unverified hint
+   *  (see normalizeAuthor). */
+  author?: unknown;
   payloadCiphertext: string;
   payloadNonce: string;
   signature: string;
@@ -995,6 +1000,29 @@ export class PgSqlExecutor implements SqlExecutor {
   }
 }
 
+export type MessageAuthorKind = "person" | "assistant" | "auto";
+export type MessageAuthorApp = "claude" | "codex" | "gemini" | "cursor" | "murmur-app" | "autoreply" | "shell";
+/** How a letter was sent, as its sender reports it. Presentation only: never proof, never permission. */
+export interface MessageAuthor { kind: MessageAuthorKind; app: MessageAuthorApp | null }
+
+const AUTHOR_KINDS = new Set<string>(["person", "assistant", "auto"]);
+const AUTHOR_APPS = new Set<string>(["claude", "codex", "gemini", "cursor", "murmur-app", "autoreply", "shell"]);
+
+/** Bounded, allowlisted author metadata. Anything malformed or from a future version becomes null
+ *  (unknown attribution) and never rejects an otherwise valid letter. */
+export const normalizeAuthor = (raw: unknown): MessageAuthor | null => {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const { kind, app } = raw as Record<string, unknown>;
+  if (typeof kind !== "string" || !AUTHOR_KINDS.has(kind)) return null;
+  const knownApp = typeof app === "string" && AUTHOR_APPS.has(app) ? (app as MessageAuthorApp) : null;
+  return { kind: kind as MessageAuthorKind, app: knownApp };
+};
+
+const parseAuthorJson = (raw: unknown): MessageAuthor | null => {
+  if (typeof raw !== "string" || raw.length > 256) return null;
+  try { return normalizeAuthor(JSON.parse(raw)); } catch { return null; }
+};
+
 export interface LocalMessageRecord {
   id: string;
   conversationId: string;
@@ -1009,6 +1037,8 @@ export interface LocalMessageRecord {
   addresseeMemberId?: string;
   /** Local receive-time authorization decision; never transported on EnvelopeV1. */
   wakeEligible?: boolean;
+  /** Sender-reported author (unsigned hint), stored with the row in the same insert. */
+  author?: MessageAuthor | null;
 }
 
 /**
@@ -1170,6 +1200,12 @@ export class SQLiteMessageStore {
     if (!messageColumns.has("sender_member_id")) this.db.exec("ALTER TABLE local_messages ADD COLUMN sender_member_id TEXT");
     if (!messageColumns.has("addressee_member_id")) this.db.exec("ALTER TABLE local_messages ADD COLUMN addressee_member_id TEXT");
     if (!messageColumns.has("wake_eligible")) this.db.exec("ALTER TABLE local_messages ADD COLUMN wake_eligible INTEGER");
+    if (!messageColumns.has("author_json")) {
+      // Two processes opening an older store at once can both see the column missing; the loser's ALTER
+      // fails with "duplicate column", which means the column is there now.
+      try { this.db.exec("ALTER TABLE local_messages ADD COLUMN author_json TEXT"); }
+      catch (error) { if (!/duplicate column/i.test(String((error as Error)?.message ?? error))) throw error; }
+    }
     this.migrateDeliveryColumns(messageColumns);
     secureSqliteFiles(dbPath);
   }
@@ -1395,8 +1431,8 @@ export class SQLiteMessageStore {
           `INSERT INTO local_messages
            (id, conversation_id, msg_id, direction, sender, text, created_at, transport,
             channel_id, sender_member_id, addressee_member_id, wake_eligible,
-            delivery_id, wake_status, wake_attempts, wake_updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+            delivery_id, wake_status, wake_attempts, wake_updated_at, author_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
         )
         .run(
           row.id,
@@ -1414,6 +1450,7 @@ export class SQLiteMessageStore {
           deliveryId,
           initialWakeStatus,
           initialWakeStatus ? new Date().toISOString() : null,
+          (() => { const author = normalizeAuthor(row.author); return author ? JSON.stringify(author) : null; })(),
         );
       this.db.exec("COMMIT");
       return { ...row, rowid: Number(result.lastInsertRowid), duplicate: false };
@@ -1427,7 +1464,7 @@ export class SQLiteMessageStore {
     const raw = this.db
       .prepare(
         `SELECT rowid, id, conversation_id, msg_id, direction, sender, text, created_at, transport,
-                channel_id, sender_member_id, addressee_member_id, wake_eligible
+                channel_id, sender_member_id, addressee_member_id, wake_eligible, author_json
          FROM local_messages WHERE delivery_id = ? LIMIT 1`,
       )
       .get(deliveryId) as Record<string, unknown> | undefined;
@@ -1450,6 +1487,8 @@ export class SQLiteMessageStore {
     if (raw.sender_member_id != null) record.senderMemberId = String(raw.sender_member_id);
     if (raw.addressee_member_id != null) record.addresseeMemberId = String(raw.addressee_member_id);
     if (raw.wake_eligible != null) record.wakeEligible = Boolean(raw.wake_eligible);
+    const author = parseAuthorJson(raw.author_json);
+    if (author) record.author = author;
     return record;
   }
 
@@ -1647,14 +1686,15 @@ export class SQLiteMessageStore {
            transport,
            channel_id as channelId,
            sender_member_id as senderMemberId,
-           addressee_member_id as addresseeMemberId
+           addressee_member_id as addresseeMemberId,
+           author_json as authorJson
          FROM local_messages
          WHERE conversation_id = ? AND direction = 'inbound' AND created_at > ?
          ORDER BY created_at ASC
          LIMIT ?`,
       )
-      .all(conversationId, afterTimestamp, limit) as unknown as LocalMessageRecord[];
-    return rows;
+      .all(conversationId, afterTimestamp, limit) as unknown as Array<LocalMessageRecord & { authorJson?: unknown }>;
+    return withAuthor(rows);
   }
 
   /**
@@ -1680,14 +1720,15 @@ export class SQLiteMessageStore {
            transport,
            channel_id as channelId,
            sender_member_id as senderMemberId,
-           addressee_member_id as addresseeMemberId
+           addressee_member_id as addresseeMemberId,
+           author_json as authorJson
          FROM local_messages
          WHERE direction = 'inbound'
          ORDER BY created_at DESC, rowid DESC
          LIMIT ?`,
       )
-      .all(limit) as unknown as LocalMessageRecord[];
-    return rows;
+      .all(limit) as unknown as Array<LocalMessageRecord & { authorJson?: unknown }>;
+    return withAuthor(rows);
   }
 
   async searchMessages(query: string, limit = 50): Promise<LocalMessageRecord[]> {
@@ -1705,16 +1746,21 @@ export class SQLiteMessageStore {
            transport,
            channel_id as channelId,
            sender_member_id as senderMemberId,
-           addressee_member_id as addresseeMemberId
+           addressee_member_id as addresseeMemberId,
+           author_json as authorJson
          FROM local_messages
          WHERE text LIKE ? OR sender LIKE ? OR conversation_id LIKE ?
          ORDER BY created_at DESC
          LIMIT ?`,
       )
-      .all(q, q, q, limit) as unknown as LocalMessageRecord[];
-    return rows;
+      .all(q, q, q, limit) as unknown as Array<LocalMessageRecord & { authorJson?: unknown }>;
+    return withAuthor(rows);
   }
 }
+
+/** Replace the raw `authorJson` column of a projection with the parsed, allowlisted `author`. */
+const withAuthor = (rows: Array<LocalMessageRecord & { authorJson?: unknown }>): LocalMessageRecord[] =>
+  rows.map(({ authorJson, ...row }) => { const author = parseAuthorJson(authorJson); return author ? { ...row, author } : row; });
 
 export type StreamFrameKind = "stream.start" | "stream.chunk" | "stream.end";
 

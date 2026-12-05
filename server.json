@@ -8,12 +8,12 @@
     "url": "https://github.com/alexfrmn/murmur",
     "source": "github"
   },
-  "version": "2.13.0",
+  "version": "2.14.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@murmurv2/cli",
-      "version": "2.13.0",
+      "version": "2.14.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

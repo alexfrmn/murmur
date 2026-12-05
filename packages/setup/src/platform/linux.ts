@@ -208,18 +208,34 @@ export function createLinuxAdapter(options: LinuxOptions = {}): PlatformAdapter 
       await requireProfile(c); await run(["stop", unit(c)]);
     },
     async detectClients() {
+      const hasExecutable = async (command: string) => {
+        for (const candidate of (env.PATH ?? "").split(path.delimiter)) {
+          if (!path.isAbsolute(candidate)) continue;
+          try { const file = path.join(candidate, command); await access(file, constants.X_OK); if ((await stat(file)).isFile()) return true; } catch {}
+        }
+        return false;
+      };
+      const hasDirectory = async (dirPath: string) => (await stat(dirPath).catch(() => null))?.isDirectory() === true;
       const rows = [];
       for (const [id, command, configPath, format] of [
         ["claude-code", "claude", env.CLAUDE_CONFIG_DIR ? null : path.join(home, ".claude.json"), "json"],
         ["codex-cli", "codex", path.join(env.CODEX_HOME || path.join(home, ".codex"), "config.toml"), "toml"],
       ] as const) {
-        let installed = false;
-        for (const candidate of (env.PATH ?? "").split(path.delimiter)) {
-          if (!path.isAbsolute(candidate)) continue;
-          try { const file = path.join(candidate, command); await access(file, constants.X_OK); if ((await stat(file)).isFile()) { installed = true; break; } } catch {}
-        }
+        const installed = await hasExecutable(command);
         rows.push({ id, installed, configPath, format, ...(configPath === null ? { detail: "Custom Claude profile requires client verification" } : {}) });
       }
+      rows.push({
+        id: "cursor" as const,
+        installed: (await hasExecutable("cursor")) || (await hasExecutable("agent")) || (await hasDirectory(path.join(home, ".cursor"))),
+        configPath: path.join(home, ".cursor", "mcp.json"),
+        format: "json" as const,
+      });
+      rows.push({
+        id: "gemini" as const,
+        installed: (await hasExecutable("agy")) || (await hasExecutable("gemini")) || (await hasDirectory(path.join(home, ".gemini"))),
+        configPath: path.join(home, ".gemini", "config", "mcp_config.json"),
+        format: "json" as const,
+      });
       return rows;
     },
     profileUsage,

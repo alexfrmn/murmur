@@ -1,0 +1,69 @@
+{
+ "schema": "murmur.conversations/1",
+ "agentId": "agent-a",
+ "conversations": [
+  {
+   "id": "dm:agent-a:agent-b",
+   "replyConversationId": "dm:agent-b:agent-a",
+   "peer": "agent-b",
+   "lastAt": "2026-10-16T11:00:00.000Z",
+   "count": 2,
+   "lastMessage": {
+    "direction": "inbound",
+    "sender": "agent-b",
+    "preview": "Which day? ```murmur-decision question: Which day? - Wednesday - Friday ```",
+    "createdAt": "2026-10-16T11:00:00.000Z",
+    "origin": "peer"
+   },
+   "newestInbound": {
+    "msgId": "m2",
+    "text": "Both work.\n```murmur-decision\nquestion: Which day?\n- Wednesday, 19:00\n- Friday, 19:00\n```",
+    "createdAt": "2026-10-16T11:00:00.000Z",
+    "answeredFromDesktop": false
+   },
+   "attention": {
+    "deadLetter": 0,
+    "pendingDelivery": 0
+   },
+   "owner": {
+    "kind": "claude",
+    "sessionKey": "1a2b3c4d",
+    "pid": 4242,
+    "alive": true,
+    "listening": true,
+    "cwd": "/workspace/murmur",
+    "updatedAt": "2026-10-16T10:00:00.000Z",
+    "via": "conversation"
+   }
+  },
+  {
+   "id": "task:flat",
+   "replyConversationId": "task:flat",
+   "peer": "agent-b",
+   "lastAt": "2026-10-15T09:00:00.000Z",
+   "count": 1,
+   "lastMessage": {
+    "direction": "outbound",
+    "sender": "agent-a",
+    "preview": "Three flats from 1 November",
+    "createdAt": "2026-10-15T09:00:00.000Z",
+    "origin": "agent"
+   },
+   "newestInbound": null,
+   "attention": {
+    "deadLetter": 1,
+    "pendingDelivery": 0
+   },
+   "owner": {
+    "kind": "none",
+    "sessionKey": null,
+    "pid": null,
+    "alive": null,
+    "listening": null,
+    "cwd": null,
+    "updatedAt": null,
+    "via": null
+   }
+  }
+ ]
+}
