@@ -64,7 +64,8 @@ export function validatePack(pkg, packed) {
     ? ['bin/murmur-npm.mjs', 'runtime/package.json', 'runtime/npm-runtime-manifest.json',
       'runtime/packages/setup/bin/murmur.mjs', 'runtime/packages/setup/dist/src/cli.js',
       'runtime/packages/setup/dist/src/index.js', 'runtime/packages/setup/dist/src/index.d.ts',
-      'runtime/packages/mcp-server/dist/src/index.js', 'runtime/scripts/murmur-daemon.mjs',
+      'runtime/packages/mcp-server/dist/src/index.js', 'runtime/packages/mcp-server/dist/src/agent-config.js',
+      'runtime/scripts/murmur-daemon.mjs',
       'runtime/scripts/secure-state.mjs', 'runtime/bin/murmur-svc.exe']
     : ['dist/src/index.js', 'dist/src/index.d.ts'];
   for (const name of ['package.json', 'LICENSE', ...required]) if (!files.includes(name)) throw new Error(`${pkg.name}: tarball missing ${name}`);

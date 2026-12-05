@@ -69,7 +69,7 @@ public enum PairingLine {
         let cleaned = String(String.UnicodeScalarView(input.unicodeScalars.filter {
             $0.properties.generalCategory != .format
         }))
-        let pattern = try NSRegularExpression(pattern: "MURMUR:[A-Za-z0-9_+/-]+={0,2}")
+        let pattern = try NSRegularExpression(pattern: "MURMUR(-REPLY)?:[A-Za-z0-9_+/-]+={0,2}")
         let matches = pattern.matches(in: cleaned, range: NSRange(cleaned.startIndex..., in: cleaned))
         var token: String?
         for match in matches {

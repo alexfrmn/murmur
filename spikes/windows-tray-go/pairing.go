@@ -14,7 +14,7 @@ const pairingMaxBytes = 16 * 1024
 
 // pairingToken is one Invitation or Reply line. The engine writes base64url;
 // v2.10 and v2.11 wrote standard base64 (+, / and = padding), which it still accepts.
-var pairingToken = regexp.MustCompile(`MURMUR:[A-Za-z0-9_+/-]+={0,2}`)
+var pairingToken = regexp.MustCompile(`MURMUR(-REPLY)?:[A-Za-z0-9_+/-]+={0,2}`)
 
 // pairingLine takes the line out of what the person pasted. A line copied from
 // a messenger or mail often brings the text around it (a greeting, a signature,

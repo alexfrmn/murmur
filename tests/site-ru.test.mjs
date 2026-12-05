@@ -54,7 +54,7 @@ test("the Russian page is Russian without JavaScript", () => {
     const name = m[1] === "aria" ? "aria-label" : m[1];
     assert.equal(unescape(attr(m[0], new RegExp(`\\s${name}="([^"]*)"`))), I18N.ru[m[2]], `${name} of ${m[2]}`);
   }
-  assert.match(unescape(attr(ru, /<pre id="prompt">([\s\S]*?)<\/pre>/)), /^Поставь мне murmur/);
+  assert.match(unescape(attr(ru, /<pre id="prompt">([\s\S]*?)<\/pre>/)), /^Помоги принять приглашение Murmur/);
 });
 
 test("the Russian structured data is in Russian", () => {

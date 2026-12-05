@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'murmur npm проба '));
 try {
   const tarballs = [], packed = [];
-  for (const workspace of ['security', 'core', 'broker-nats', 'mcp-server', 'setup']) {
+  for (const workspace of ['security', 'core', 'federation', 'broker-nats', 'mcp-server', 'setup']) {
     const pkg = JSON.parse(await fs.readFile(path.join(root, 'packages', workspace, 'package.json'), 'utf8'));
     const info = JSON.parse(runNpm(['pack', '--workspace', pkg.name, '--pack-destination', temp, '--json'], { cwd: root }))[0];
     validatePack(pkg, info);
@@ -32,7 +32,7 @@ try {
     '--ignore-scripts', '--no-audit', '--no-fund', ...tarballs], { cwd: temp });
   const cli = path.join(consumer, 'node_modules/@murmurv2/cli');
   const require = createRequire(path.join(cli, 'package.json'));
-  for (const name of ['core', 'security', 'broker-nats', 'mcp-server']) {
+  for (const name of ['core', 'security', 'federation', 'broker-nats', 'mcp-server']) {
     const resolved = await fs.realpath(require.resolve(`@murmurv2/${name}`));
     assert.ok(resolved.startsWith(await fs.realpath(consumer) + path.sep), `${name} escaped the installed dependency tree`);
   }

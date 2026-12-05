@@ -172,14 +172,44 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests
-        run: node --test tests/*.test.mjs
+      - name: Unit and workspace tests
+        run: |
+          node --test --test-concurrency=4 tests/*.test.mjs
+          npm run test:core
+          npm run test:a2a
+          npm run test:broker-ws
+          npm run test:federation
+          npm run test:federation-nats
+          npm run test:notify-smoke
+          npm run test:ws4-acp
+          npm run test:ws5-boundary
+          npm run test:coldstart
 
       - uses: actions/setup-go@v5
         with:
           go-version-file: spikes/windows-service-go/go.mod
           cache-dependency-path: spikes/windows-service-go/go.sum
       - name: Install npm tarballs without build tools or checkout dependencies
+        run: node scripts/test-npm-cli.mjs
+
+  npm-cli-macos:
+    name: npm CLI clean install (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: spikes/windows-service-go/go.mod
+          cache-dependency-path: spikes/windows-service-go/go.sum
+      - run: npm ci
+      - run: npm run build
+      - name: Install npm tarballs and start packaged daemon on macOS
         run: node scripts/test-npm-cli.mjs
 
   # Go-часть: значок и адаптер службы под Windows. Собирается и проверяется на Windows
@@ -278,5 +308,6 @@ jobs:
           node-version: '22.13.0'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm rebuild better-sqlite3
       - run: npm run build
       - run: node --test tests/setup-windows.test.mjs

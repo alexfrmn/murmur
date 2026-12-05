@@ -6,6 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import net from 'node:net';
 import { createInterface } from 'node:readline';
 
 const packageRoot = await fs.realpath(process.argv[2]);
@@ -45,7 +46,8 @@ let child;
 const cliChecks = [];
 try {
   const profile = path.join(temp, 'profile');
-  const env = { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', DATA_DIR: profile,
+  const isolatedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MURMUR_|NATS_)/i.test(key)));
+  const env = { ...isolatedEnv, NODE_OPTIONS: '', NODE_PATH: '', DATA_DIR: profile,
     MURMUR_DATA_DIR: profile, MURMUR_STORE_PATH: path.join(profile, 'murmur.db'),
     MURMUR_CHANNEL_ROSTER_PATH: path.join(profile, 'channel-roster.db'), MURMUR_UPDATE_CHECK: '0' };
   // Match the portable-runtime probe: Windows init applies private ACLs through
@@ -103,10 +105,77 @@ try {
   const peers = await request(3, 'tools/call', { name: 'murmur_peers', arguments: {} });
   assert.deepEqual(JSON.parse(peers.content[0].text), { agentId: 'runtime-probe', peers: [] });
   reader.close();
+
+  // Issue #318 regression gate: start the packaged daemon from the installed npm
+  // tarball against a local ephemeral NATS wire responder and require "Daemon ready".
+  const sockets = new Set();
+  const natsProbe = net.createServer(socket => {
+    sockets.add(socket);
+    socket.on('error', () => {});
+    socket.on('close', () => sockets.delete(socket));
+    socket.write('INFO {"server_id":"npm-probe","version":"2.10.0","proto":1,"max_payload":1048576}\r\n');
+    let buf = '';
+    socket.on('data', chunk => {
+      buf += chunk.toString('utf8');
+      const lines = buf.split('\r\n');
+      buf = lines.pop() ?? '';
+      for (const line of lines) {
+        if (line === 'PING') socket.write('PONG\r\n');
+      }
+    });
+  });
+  await new Promise((resolve, reject) => {
+    natsProbe.once('error', reject);
+    natsProbe.listen(0, '127.0.0.1', resolve);
+  });
+  let daemon;
+  try {
+    const { port } = natsProbe.address();
+    const daemonProfile = path.join(temp, 'daemon-profile');
+    assert.equal(cli(['init', '--data-dir', daemonProfile, '--agent-id', 'daemon-probe', '--broker-url', `nats://127.0.0.1:${port}`]).agentId, 'daemon-probe');
+    const daemonEnv = { ...env, DATA_DIR: daemonProfile, MURMUR_DATA_DIR: daemonProfile,
+      MURMUR_STORE_PATH: path.join(daemonProfile, 'murmur.db'),
+      MURMUR_CHANNEL_ROSTER_PATH: path.join(daemonProfile, 'channel-roster.db') };
+    daemon = spawn(process.execPath, [path.join(runtime, 'scripts/murmur-daemon.mjs')],
+      { cwd: temp, env: daemonEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+    let daemonStderr = '';
+    daemon.stderr.on('data', chunk => { daemonStderr += chunk.toString('utf8'); });
+    const daemonLines = createInterface({ input: daemon.stdout });
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`Packaged daemon timed out waiting for Daemon ready. stderr: ${daemonStderr}`)), 15000);
+      daemon.once('error', err => { clearTimeout(timer); reject(err); });
+      daemon.once('exit', code => { clearTimeout(timer); reject(new Error(`Packaged daemon exited early (${code}): ${daemonStderr}`)); });
+      daemonLines.on('line', line => {
+        try {
+          const parsed = JSON.parse(line);
+          if (parsed.msg === 'Daemon ready' && parsed.agentId === 'daemon-probe') {
+            clearTimeout(timer);
+            resolve();
+          }
+        } catch {}
+      });
+    });
+    daemonLines.close();
+    const daemonExited = new Promise(resolve => daemon.once('exit', resolve));
+    daemon.kill('SIGTERM');
+    const exitCode = await daemonExited;
+    if (process.platform !== 'win32') assert.equal(exitCode, 0, `Expected clean SIGTERM exit 0, got ${exitCode}`);
+  } finally {
+    if (daemon && daemon.exitCode === null && daemon.signalCode === null) {
+      const exited = new Promise(resolve => daemon.once('exit', resolve));
+      daemon.kill();
+      await exited;
+    }
+    for (const s of sockets) s.destroy();
+    await new Promise(resolve => natsProbe.close(() => resolve()));
+  }
+
   console.log(JSON.stringify({ ok: true, sourceCommit: manifest.sourceCommit, version: manifest.declaredVersion,
     files: Object.keys(manifest.files).length, nativeVersionExecuted, cli: ['version', 'init', 'status'], cliChecks,
     profileChecks: ['empty-store-override-refused', 'missing-profile-refused-without-store'],
-    mcp: ['initialize', 'tools/list', 'murmur_peers'], roundtrip: 'not-tested' }));
+    mcp: ['initialize', 'tools/list', 'murmur_peers'],
+    daemon: ['Daemon ready', process.platform === 'win32' ? 'process terminated (Windows)' : 'SIGTERM exit 0'],
+    daemonTransport: 'loopback NATS wire fixture', roundtrip: 'not-tested' }));
 } finally {
   if (child && child.exitCode === null && child.signalCode === null) {
     const exited = new Promise(resolve => child.once('exit', resolve)); child.kill(); await exited;

@@ -87,16 +87,24 @@
 // server records that session as the conversation's owner next to the store. A reply on
 // that conversation then wakes only the owner; every other session skips it with reason
 // "bound-to-other-session" (in the ledger, like any other skip). The binding is honoured
-// while it is fresh and the owner's MCP process is alive; otherwise every session wakes,
-// as before. A conversation nobody has sent on yet is never bound. `dm:a:b` and `dm:b:a`
+// while it is fresh, whether or not the owner is running: a closed or restarted session
+// keeps its replies and takes them on resume (its SessionStart drain reads from its own
+// cursor). Once the binding is older than the TTL, every session wakes, as before. A conversation nobody has sent on yet is never bound. `dm:a:b` and `dm:b:a`
 // are one conversation. When the conversation is not bound, the sender is: the session that
 // last wrote to a peer also owns that peer's new letters, under the same freshness rules.
 //   MURMUR_WAKE_BINDINGS_DIR        binding directory (default: <store dir>/.claude-session-bindings)
-//   MURMUR_WAKE_BIND_TTL_SECONDS    how long a binding holds after its last send (default 28800)
+//   MURMUR_WAKE_BIND_TTL_SECONDS    how long a binding holds after its last send (default 604800)
 //   MURMUR_WAKE_ONLY_BOUND          "1": this session wakes only on replies in conversations
 //                                   bound to itself; every other row is skipped with reason
 //                                   "not-bound-to-this-session". Set it in the env of projects
 //                                   that should not take letters nobody asked them for.
+//   MURMUR_WAKE_CONVERSATION_PREFIX comma-separated conversation id prefixes this session
+//                                   answers for, e.g. "school:" or "school:,docs:".
+//                                   An unbound conversation with a matching prefix wakes this
+//                                   session even when a peer started it; an unbound one that
+//                                   matches none is skipped with reason "prefix-mismatch".
+//                                   A conversation bound to another live session stays with
+//                                   it; the peer binding does not override a prefix match.
 //
 // The three MURMUR_WAKE_SKIP_* filters are OFF by default: with none set, every inbound row
 // that is not bound to another live session is reported exactly as before.
@@ -168,17 +176,19 @@ const SKIP_INELIGIBLE = process.env.MURMUR_WAKE_SKIP_INELIGIBLE === "1";
 
 // --- session binding (AIM-5939) -----------------------------------------------
 const BINDINGS_DIR = process.env.MURMUR_WAKE_BINDINGS_DIR || join(dirname(STORE_PATH), ".claude-session-bindings");
-const BIND_TTL_MS = count(process.env.MURMUR_WAKE_BIND_TTL_SECONDS, 28800) * 1000;
+// A week: a peer often answers the next working day, long after the 8-hour wake window.
+const BIND_TTL_MS = count(process.env.MURMUR_WAKE_BIND_TTL_SECONDS, 604800) * 1000;
 const bindingCache = new Map();
-
-function pidAlive(pid) {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try { process.kill(pid, 0); return true; } catch (err) { return err?.code === "EPERM"; }
-}
 
 // Opt-in per project: a session with MURMUR_WAKE_ONLY_BOUND=1 wakes only on replies in
 // conversations bound to itself. Letters nobody asked for go to the other sessions.
 const ONLY_BOUND = process.env.MURMUR_WAKE_ONLY_BOUND === "1";
+
+// Opt-in per project: conversation id prefixes this session takes when nobody holds them.
+const CONVERSATION_PREFIXES = String(process.env.MURMUR_WAKE_CONVERSATION_PREFIX || "")
+  .split(",").map((p) => p.trim()).filter(Boolean);
+const prefixMatches = (conversationId) =>
+  CONVERSATION_PREFIXES.some((p) => String(conversationId || "").startsWith(p));
 
 // The two sides of one DM may name it `dm:a:b` and `dm:b:a`; both are one conversation.
 function canonicalConversationId(conversationId) {
@@ -186,7 +196,11 @@ function canonicalConversationId(conversationId) {
   return dm ? `dm:${[dm[1], dm[2]].sort().join(":")}` : conversationId;
 }
 
-/** The session key in one binding file if it is fresh and its owner is alive, else null. */
+/**
+ * The session key in one binding file if it is fresh, else null. The owner's MCP pid is not
+ * checked: it changes on every resume of the same session, and a dead pid used to hand the
+ * reply to every open session.
+ */
 function readOwner(file, field, value) {
   if (bindingCache.has(file)) return bindingCache.get(file);
   let owner = null;
@@ -194,8 +208,7 @@ function readOwner(file, field, value) {
     const binding = JSON.parse(readFileSync(join(BINDINGS_DIR, file), "utf8"));
     const key = String(binding.sessionId || "").slice(0, 8);
     const age = Date.now() - Date.parse(binding.updatedAt);
-    if (binding[field] === value && key
-        && age >= 0 && age <= BIND_TTL_MS && pidAlive(Number(binding.pid))) {
+    if (binding[field] === value && key && age >= 0 && age <= BIND_TTL_MS) {
       owner = key;
     }
   } catch {
@@ -208,27 +221,36 @@ function readOwner(file, field, value) {
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 
 /**
- * The session that owns this row: the live owner of its conversation, otherwise the session
+ * The session that owns this row: the owner of its conversation, otherwise the session
  * that last wrote to its sender (a new letter from a peer goes to whoever is talking to it).
  * null when neither is bound.
  */
-function liveOwner(conversationId, sender) {
-  if (conversationId) {
-    const canonical = canonicalConversationId(conversationId);
-    const owner = readOwner(`${digest(canonical)}.json`, "conversationId", canonical)
-      // An MCP server from before the DM rule still writes the id as given.
-      || (canonical !== conversationId
-        ? readOwner(`${digest(conversationId)}.json`, "conversationId", conversationId) : null);
-    if (owner) return owner;
-  }
-  return sender ? readOwner(`peer-${digest(sender)}.json`, "peerId", sender) : null;
+function conversationOwner(conversationId) {
+  if (!conversationId) return null;
+  const canonical = canonicalConversationId(conversationId);
+  return readOwner(`${digest(canonical)}.json`, "conversationId", canonical)
+    // An MCP server from before the DM rule still writes the id as given.
+    || (canonical !== conversationId
+      ? readOwner(`${digest(conversationId)}.json`, "conversationId", conversationId) : null);
+}
+
+function boundOwner(conversationId, sender) {
+  return conversationOwner(conversationId)
+    || (sender ? readOwner(`peer-${digest(sender)}.json`, "peerId", sender) : null);
 }
 
 /** Why this session must not wake on the row, or null. */
 function bindingSkip(row) {
+  if (CONVERSATION_PREFIXES.length) {
+    const owner = SESSION_KEY ? conversationOwner(row.conversationId) : null;
+    if (owner) return owner === SESSION_KEY ? null : "bound-to-other-session";
+    if (prefixMatches(row.conversationId)) return null;
+    if (SESSION_KEY && boundOwner(row.conversationId, row.sender) === SESSION_KEY) return null;
+    return "prefix-mismatch";
+  }
   // Without its own key a drain cannot tell its conversations from anyone else's.
   if (!SESSION_KEY) return ONLY_BOUND ? "not-bound-to-this-session" : null;
-  const owner = liveOwner(row.conversationId, row.sender);
+  const owner = boundOwner(row.conversationId, row.sender);
   if (owner && owner !== SESSION_KEY) return "bound-to-other-session";
   if (ONLY_BOUND && owner !== SESSION_KEY) return "not-bound-to-this-session";
   return null;

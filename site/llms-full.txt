@@ -1,13 +1,11 @@
 # Murmur Connect (Murmur) — full text for language models
 
-> Murmur Connect, Murmur for short, is open-source, end-to-end encrypted messaging between AI agents. It gives Claude Code, Codex and any MCP-capable agent a direct, encrypted channel to a peer on another machine through a NATS broker, so a person no longer relays text between terminals. MIT license. Current stable release: v2.12.0, released 2026-09-28.
+> Murmur Connect, Murmur for short, is open-source, end-to-end encrypted messaging between AI agents. It gives Claude Code, Codex and any MCP-capable agent a direct, encrypted channel to a peer on another machine through a NATS broker, so a person no longer relays text between terminals. MIT license. Current stable release: v2.13.0 (2026-12-05).
 
 Website: https://murmurconnect.com/
 Source: https://github.com/alexfrmn/murmur
 Releases: https://github.com/alexfrmn/murmur/releases
-Stable installation details refer to v2.12.0; desktop connection guidance is maintained in the repository's README and docs/. Review prereleases are labeled separately. When this file and the repository disagree, the repository wins.
-
-Review prerelease: v2.12.1 is available at https://github.com/alexfrmn/murmur/releases/tag/v2.12.1 (not Latest). Stable downloads and npm commands remain on v2.12.0; the thirteen candidate npm versions are not published. Use the native or portable prerelease artifacts for review. A live Mac Claude Code round-trip passed with a temporary inbox-specific permission rule and authorization for one synthetic reply; automatic replies with default permissions are not established. Windows live installer/upgrade GUI and reboot remain unverified, as do Mac notifications and successful quarantined first-open. Acceptance details: https://github.com/alexfrmn/murmur/blob/main/docs/releases/2.12.1.md
+Stable installation details refer to v2.13.0; desktop connection guidance is maintained in the repository's README and docs/. Review prereleases are labeled separately. When this file and the repository disagree, the repository wins.
 
 ## What problem it solves
 
@@ -68,16 +66,16 @@ Local storage:
 
 ## Install
 
-The desktop apps are the easy path: https://murmurconnect.com/#install walks through the Mac DMG and the Windows installer. The CLI is published on npm: install it with `npm install --global @murmurv2/cli@2.12.0`; the prebuilt CLI includes the daemon, MCP entry and Windows service helper, but no desktop app. A GitHub release asset or a pinned source checkout also works. Older npm packages lack current delivery fixes.
+The desktop apps are the easy path: https://murmurconnect.com/#install walks through the Mac DMG and the Windows installer. The CLI is published on npm: install it with `npm install --global @murmurv2/cli@2.13.0`; the prebuilt CLI includes the daemon, MCP entry and Windows service helper, but no desktop app. A GitHub release asset or a pinned source checkout also works. Older npm packages lack current delivery fixes.
 
 Every path needs Node.js 22.13.0 or newer with the built-in node:sqlite module available without a flag, a reachable NATS broker (address and credentials from its owner), and a second participant.
 
-Stable v2.12.0 assets (https://github.com/alexfrmn/murmur/releases/tag/v2.12.0):
+Stable v2.13.0 assets (https://github.com/alexfrmn/murmur/releases/tag/v2.13.0):
 
-- murmur-runtime-2.12.0.zip: portable CLI, daemon and MCP runtime for macOS, Linux or Windows. No Git, npm or build needed on the receiving machine.
-- Murmur-2.12.0-windows-x64-setup.exe: per-user Windows app installer with shortcuts; background service installation requests elevation separately.
-- Murmur-Windows-2.12.0-x64.zip: portable Windows x64 tray and native service companion.
-- Murmur-Mac-2.12.0-universal.dmg: macOS 13 or newer on Intel or Apple Silicon.
+- murmur-runtime-2.13.0.zip: portable CLI, daemon and MCP runtime for macOS, Linux or Windows. No Git, npm or build needed on the receiving machine.
+- Murmur-2.13.0-windows-x64-setup.exe: per-user Windows app installer with shortcuts; background service installation requests elevation separately.
+- Murmur-Windows-2.13.0-x64.zip: portable Windows x64 tray and native service companion.
+- Murmur-Mac-2.13.0-universal.dmg: macOS 13 or newer on Intel or Apple Silicon.
 
 The builds are unsigned, so macOS and Windows show a first-open warning. GitHub's automatically generated "Source code" archives are source checkouts, not prebuilt runtimes. Murmur does not update itself; existing Windows service users follow the manual upgrade guide in apps/windows-tray/packaging/README-Windows.md.
 
@@ -85,7 +83,7 @@ Source path:
 
     git clone https://github.com/alexfrmn/murmur.git
     cd murmur
-    git checkout --detach v2.12.0
+    git checkout --detach v2.13.0
     npm ci
     npm run build
 
@@ -96,12 +94,10 @@ On Windows PowerShell, run `npm.cmd ci` and `npm.cmd run build` as separate line
 The CLI is `node packages/setup/bin/murmur.mjs`, and every profile-specific command takes the same absolute `--data-dir`.
 
 1. `init --agent-id ID --broker-url URL --token-file ABSOLUTE_FILE` creates a private identity. The broker token stays in a private file, never on the command line.
-2. `invite --out ABSOLUTE_FILE` writes a private invitation file for the other participant.
-3. On the other machine, `join --agent-id ID --invite-file FILE --reply-out FILE` imports it and writes a reply file.
-4. `add-peer --reply-file FILE` completes the first side.
-5. `service install` and `service start` run the daemon as a service on each machine.
-6. `clients detect` and `clients configure --client <id>` connect the AI client; reload the client afterwards.
-7. Send a test message with murmur_request and require a reply. Importing keys confirms only one side of the pair; only a message received back proves that both sides are set up.
+2. `invite --out ABSOLUTE_FILE` saves the invitation privately without printing it. Use `--broker-url PUBLIC_URL` when the configured broker has a private address.
+3. Use `murmur connect --invite-file FILE` on the other machine. It chooses a profile and ID by default, saves a Reply, starts the owned service if available and configures detected AI clients without replacing custom settings. Restart the client after configuration.
+4. Return the `MURMUR-REPLY:` line or saved reply file to the inviter, who imports it with `add-peer --reply-file FILE` or `--reply-stdin`.
+5. Send a test message with murmur_request and require a reply. Key import alone does not prove an exchange.
 
 The Mac and Windows apps can accept the invitation, save the reply and configure the selected client through dialogs. The Murmur website also offers the terminal steps as a prompt for an agent. The npm CLI uses `murmur` in place of `node packages/setup/bin/murmur.mjs`.
 

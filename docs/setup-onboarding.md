@@ -1,10 +1,8 @@
 # Onboarding CLI
 
 The `@murmurv2/cli` package exposes the same commands as `murmur`.
-Version 2.12.0 is published on npm; this source branch prepares 2.12.1 and must be
-built locally or installed from its reviewed candidate artifacts until publication.
-See [release preparation](releases/2.12.1.md). Rehearsals use only the selected
-registry or local tarballs; they do not publish a release.
+Install the pinned v2.13.0 package from npm, or build the checked-out
+source from the `v2.13.0` tag.
 The package contains compiled runtime files and a Windows x64 service helper;
 it needs Node.js >=22.13.0 but no consumer-side compiler or install hooks.
 See the [CLI package guide](../packages/setup/README.md).
@@ -21,6 +19,48 @@ without moving it or changing keys. CLI, MCP and daemon share the same resolver;
 missing selection does not fall back to a working-directory `.data` store.
 See [installation profile](installation-profile.md) for precedence, service-account
 behavior, explicit multi-profile overrides and legacy migration.
+
+## One-command recipient setup
+
+```sh
+murmur connect --invite-file /private/invitation.txt
+```
+
+Use `--invite-stdin` for piping text from an app, or `--invite` with a file path
+or pasted text. The input is bounded to 16 KiB and must contain one distinct
+Invitation, even when it is surrounded by messenger text or Markdown fences.
+Prefer files or stdin for credentials because command arguments can be visible
+to other processes or retained in history.
+
+With no explicit ID or directory, `connect` derives an `agent-<slug>` ID from
+the OS account (then hostname, then `agent-peer`) and uses the user's application
+data directory. The paths are:
+
+| OS | Default profile |
+| --- | --- |
+| macOS | `~/Library/Application Support/Murmur/profiles/<agentId>` |
+| Windows | `%LOCALAPPDATA%\Murmur\profiles\<agentId>` |
+| Linux | `$XDG_DATA_HOME/murmur/profiles/<agentId>`, normally `~/.local/share/murmur/profiles/<agentId>` |
+
+Connect does not change the selected installation. Pass the returned absolute
+`dataDir` to follow-up commands. An existing profile must match the requested
+identity and broker, and a conflicting inviter key is refused. A second run
+with the same profile can regenerate the Reply without rotating any keys.
+Default Reply files live beside the profile, with a numeric suffix if needed.
+An explicit `--reply-out` must be new, outside the profile, with an existing parent.
+
+`--json` uses `murmur.connect/1`. It includes the identity, profile, inviter,
+`reply` (a `MURMUR-REPLY:` line), `replyFile`, `service`, `clients` and
+`copiedToClipboard`. Service and client issues are reported with a hint and do
+not discard the saved Reply. `paired: null` means no round trip has been proven.
+After the inviter imports the Reply, run `doctor --peer ID` using this profile,
+restart the configured client and check an actual returned message.
+The 2.13 desktop apps accept both Reply prefixes. If an older tray rejects
+`MURMUR-REPLY:`, the inviter can import the returned file with
+`murmur add-peer --reply-file /private/returned-reply.txt --data-dir /absolute/inviter-profile`
+or upgrade the app. No new Identity is required.
+
+## Individual commands and guarantees
 
 On Windows, setup protects new identity state, invitations, client configuration
 and backups with a non-inheriting file ACL before writing secrets.
@@ -52,11 +92,13 @@ through subprocess input/output; credentials never need to be placed in shell ar
 1. `init --agent-id ID --broker-url URL [--token-file ABSOLUTE_FILE]` creates a
    private identity. Repeating it with the same ID and broker preserves the keys
    and credentials. Conflicting existing identity is rejected.
-2. `invite [--out ABSOLUTE_FILE] [--broker PUBLIC_URL]` prints one `MURMUR:`
-   base64url line and optionally writes the identical line to a private file. It
-   contains public Contact keys and may contain the Server access key. With
-   `--json`, `invitation` carries the line and `file` is null when omitted. Treat
-   both stdout and the optional file as confidential. An existing output file is never overwritten. Invitation and reply outputs must
+2. `invite [--out ABSOLUTE_FILE] [--broker-url PUBLIC_URL] [--print-secret]`
+   generates one `MURMUR:` base64url line. It contains public Contact keys and may
+   contain the Server access key. Without `--out`, stdout still carries the line
+   (`invitation` in JSON). With `--out`, it is saved to a private file and omitted
+   from stdout unless `--print-secret` is set. JSON also reports `outFile` and
+   `secretRedacted` for a file output. An occupied file is never overwritten.
+   Invitation and Reply outputs must
    have an already-existing parent and be outside the managed data directory, including
    symlink and filesystem case aliases; a reply path
    must never name a private config, database, cursor or future runtime state file.
@@ -68,7 +110,7 @@ through subprocess input/output; credentials never need to be placed in shell ar
    (`192.0.0.0/24`, `192.0.2.0/24`, `198.18.0.0/15`, `198.51.100.0/24`, `203.0.113.0/24`),
    IPv6 documentation addresses (`2001:db8::/32`) and the entire `64:ff9b::/96`
    translation prefix. If the current profile uses a private address, supply the same
-   Server's public address explicitly with `--broker nats://server.example.com:4222`
+   Server's public address explicitly with `--broker-url nats://server.example.com:4222` (alias `--broker`)
    (or `tls://...`). This changes only the Invitation; the profile, Identity keys
    and Server access key are preserved. The override must itself be public.
    Validation does not resolve DNS or prove reachability: `doctor --peer` checks

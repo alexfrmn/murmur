@@ -10,10 +10,10 @@ import { deflateRawSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 
 const HERE = fileURLToPath(import.meta.url);
-export const WORKSPACES = ['core', 'security', 'broker-nats', 'broker-ws', 'mcp-server', 'setup'];
-export const SCRIPTS = ['murmur-daemon.mjs', 'murmur-shell-send.mjs', 'runtime-capability.mjs',
+export const WORKSPACES = ['core', 'security', 'federation', 'broker-nats', 'broker-ws', 'mcp-server', 'setup'];
+export const SCRIPTS = ['murmur-daemon.mjs', 'murmur-shell-send.mjs', 'murmur-auth-token.mjs', 'runtime-capability.mjs',
   'notify-router.mjs', 'codex-app-server-wake.mjs', 'murmur-jetstream-advisory.mjs',
-  'wake-monitor.mjs', 'lease.mjs', 'secure-state.mjs', 'daemon-observation.mjs', 'daemon-link-watch.mjs', 'ack-security.mjs',
+  'wake-monitor.mjs', 'lease.mjs', 'secure-state.mjs', 'daemon-observation.mjs', 'daemon-link-watch.mjs', 'ack-security.mjs', 'auth-security.mjs',
   'doctor-protocol.mjs', 'daemon-contacts.mjs', 'daemon-flush-tick.mjs',
   // The Claude Code Stop hook that "murmur clients configure --client claude-code" installs runs this.
   'wake-drain-claude.mjs'];

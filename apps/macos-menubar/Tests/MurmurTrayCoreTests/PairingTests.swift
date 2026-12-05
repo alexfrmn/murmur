@@ -89,6 +89,7 @@ func runPairingChecks(fixtures: URL) throws -> Int {
         ("missing", "only the prefix MURMUR: is mentioned"),
         ("empty", "MURMUR:»"),
         ("different tokens", token + "\nMURMUR:another"),
+        ("Invitation and explicit Reply", token + "\nMURMUR-REPLY:another"),
         ("current and legacy tokens", token + "\n" + legacy),
         ("Cf removal still leaves different tokens", "MURMUR:fir\u{200b}st\nMURMUR:sec\u{ad}ond"),
     ] {
@@ -152,11 +153,13 @@ func runPairingChecks(fixtures: URL) throws -> Int {
         try reject { _ = try f.client.invite(expectedAgent: "agent-misha", publicServer: "nats://test-secret@example.org:4222") }
         try check(try f.text("calls") == "status\n", "No invitation with credential URL")
     }
-    try scenario("Reply goes only to stdin and Contact is verified after import") { f in
-        let contact = try f.client.addReply("Your Reply: «MURMUR:reply-only»\n— colleague", expectedAgent: "agent-misha")
-        try check(contact == "agent-jarvis", "Confirmed Contact")
-        try check(try f.text("stdin") == "MURMUR:reply-only" && !f.text("add-peer.argv").contains("MURMUR:"), "No line in argv")
-        try check(try f.text("calls") == "status\nadd-peer\nstatus\n", "Status sandwich")
+    for reply in ["MURMUR:reply-only", "MURMUR-REPLY:reply-only"] {
+        try scenario("Reply goes only to stdin and Contact is verified after import") { f in
+            let contact = try f.client.addReply("Your Reply: «\(reply)»\n— colleague", expectedAgent: "agent-misha")
+            try check(contact == "agent-jarvis", "Confirmed Contact")
+            try check(try f.text("stdin") == reply && !f.text("add-peer.argv").contains(reply), "No line in argv")
+            try check(try f.text("calls") == "status\nadd-peer\nstatus\n", "Status sandwich")
+        }
     }
     for kind in ["missing-contact", "changed-identity", "self-reply", "wrong-schema"] {
         try scenario("import is not declared successful: \(kind)") { f in

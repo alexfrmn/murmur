@@ -41,6 +41,7 @@ func TestPairingLineTakesTheTokenOutOfMessengerText(t *testing.T) {
 	for _, pasted := range []string{
 		"only the prefix MURMUR: is mentioned",
 		token + "\n" + legacy,
+		token + "\nMURMUR-REPLY:another",
 		"MURMUR:\u00bb",
 	} {
 		if _, err := pairingLine(pasted); err == nil {
@@ -121,7 +122,7 @@ func TestReplyImportBindsIdentityAndConfirmsReadback(t *testing.T) {
 			input := func(line string, args ...string) ([]byte, error) {
 				writes++
 				calls = append(calls, strings.Join(args, " "))
-				if line != "MURMUR:synthetic" {
+				if line != "MURMUR-REPLY:synthetic" {
 					t.Fatal("wrong stdin")
 				}
 				if mode == "bad-ack" {
@@ -129,7 +130,7 @@ func TestReplyImportBindsIdentityAndConfirmsReadback(t *testing.T) {
 				}
 				return json.Marshal(map[string]string{"schema": "murmur.peer/1", "peerId": peer})
 			}
-			got, err := importReply(cli, input, identity, "MURMUR:synthetic")
+			got, err := importReply(cli, input, identity, "Here is the Reply:\nMURMUR-REPLY:synthetic\n— colleague")
 			if mode == "ok" {
 				if err != nil || got != peer || !reflect.DeepEqual(calls, []string{"status --json", "add-peer --reply-stdin --json", "status --json"}) {
 					t.Fatal("unexpected exchange order", calls, err)

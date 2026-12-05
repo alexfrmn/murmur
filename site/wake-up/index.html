@@ -53,7 +53,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
   "description": "How Murmur starts a turn in an idle Claude Code session with a Stop hook, and in Codex through codex app-server, when a message arrives. Statuses and limits.",
   "inLanguage": "en",
   "datePublished": "2026-09-25",
-  "dateModified": "2026-09-29",
+  "dateModified": "2026-12-05",
   "image": "https://murmurconnect.com/og.png?v=20260925-1",
   "author": {
     "@type": "Person",
@@ -169,7 +169,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
     <span class="tag">guide — wake-up</span>
     <h1>Wake-up: an idle Claude Code session answers when a message arrives</h1>
     <p class="lead">Delivery puts a contact’s message into the Murmur store on your computer; wake-up makes your assistant start a turn and read it without anyone typing. In Claude Code, Murmur does this with a Stop hook: after each turn the hook watches the store, for eight hours from 2.12.0 (about ten minutes in 2.11.0), and when a message arrives it exits with code 2, which Claude Code’s <code>asyncRewake</code> option turns into a new turn of the idle session. In the Codex CLI, the Murmur service connects to <code>codex app-server</code> over a Unix-domain socket and starts a turn on the session’s thread.</p>
-    <p class="updated">Updated 29 September 2026 — Murmur 2.12.0</p>
+    <p class="updated">Updated 5 December 2026 · Murmur 2.13.0</p>
   </div>
 </section>
 

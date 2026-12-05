@@ -26,14 +26,14 @@ const LANGS = [
   {
     code: "en", locale: "en_US", other: "ru",
     file: (dir) => `site/${dir}/index.html`, url: (dir) => `${SITE}${dir}/`, assets: "../", home: "site/index.html",
-    updated: /Updated 29 September 2026 — Murmur 2\.12\.0/, published: "2026-09-25", modified: "2026-09-29",
+    updated: /Updated 5 December 2026 · Murmur 2\.13\.0/, published: "2026-09-25", modified: "2026-12-05",
     switcher: (dir) => `<a class="language" href="../ru/${dir}/" hreflang="ru"`,
     rules: compile(vocabulary.forbidden.en),
   },
   {
     code: "ru", locale: "ru_RU", other: "en",
     file: (dir) => `site/ru/${dir}/index.html`, url: (dir) => `${SITE}ru/${dir}/`, assets: "../../", home: "site/ru/index.html",
-    updated: /Обновлено 29 сентября 2026 — Murmur 2\.12\.0/, published: "2026-09-29", modified: "2026-09-29",
+    updated: /Обновлено 5 декабря 2026 · Murmur 2\.13\.0/, published: "2026-09-29", modified: "2026-12-05",
     switcher: (dir) => `<a class="language" href="../../${dir}/" hreflang="en"`,
     rules: compile(vocabulary.forbidden.ru),
   },
@@ -193,7 +193,7 @@ for (const dir of PAGES) {
 test("the sitemap lists both language versions of every guide and each home page links its own", () => {
   const sitemap = read("site/sitemap.xml");
   for (const lang of LANGS) for (const dir of PAGES) {
-    const block = new RegExp(`<url>\\s*<loc>${esc(lang.url(dir))}</loc>\\s*<lastmod>2026-09-29</lastmod>([\\s\\S]*?)</url>`).exec(sitemap);
+    const block = new RegExp(`<url>\\s*<loc>${esc(lang.url(dir))}</loc>\\s*<lastmod>2026-12-05</lastmod>([\\s\\S]*?)</url>`).exec(sitemap);
     assert.ok(block, `${lang.url(dir)} is in the sitemap with today's lastmod`);
     assert.ok(block[1].includes(`hreflang="en" href="${byCode.en.url(dir)}"`), `${lang.url(dir)} names its English alternate`);
     assert.ok(block[1].includes(`hreflang="ru" href="${byCode.ru.url(dir)}"`), `${lang.url(dir)} names its Russian alternate`);
@@ -203,5 +203,14 @@ test("the sitemap lists both language versions of every guide and each home page
     const home = read(lang.home);
     for (const dir of PAGES) assert.ok(home.includes(`href="${dir}/"`), `${lang.home} links ${dir}/`);
     assert.doesNotMatch(home, /href="\.\.\/(?:claude-code-codex|wake-up|compare)\//, `${lang.home} links the guides of its own language`);
+  }
+});
+
+
+test("release metadata and one-command onboarding agree across the site", () => {
+  for (const file of ["site/index.html", "site/ru/index.html", "site/llms.txt", "site/llms-full.txt"]) {
+    const content = read(file);
+    assert.match(content, /(?:Current stable release|Текущий стабильный релиз): v2\.13\.0 \(2026-12-05\)/);
+    assert.match(content, /murmur connect --invite-file /);
   }
 });

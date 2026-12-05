@@ -52,6 +52,7 @@ export async function stageCliRuntime(source, output) {
   // implementation from the declared dependency, not a second bundled copy.
   await write('packages/mcp-server/package.json', '{"type":"module","private":true}\n');
   await write('packages/mcp-server/dist/src/index.js', 'import "@murmurv2/mcp-server";\n');
+  await write('packages/mcp-server/dist/src/agent-config.js', 'export * from "@murmurv2/mcp-server/dist/src/agent-config.js";\n');
   for (const file of SCRIPTS) await copy(`scripts/${file}`);
   for (const file of ['.claude-plugin/plugin.json', '.mcp.json', 'scripts/statusline.mjs', 'scripts/configure-statusline.mjs',
     'skills/status/SKILL.md', 'skills/inbox/SKILL.md', 'skills/mark-read/SKILL.md']) await copy(`plugins/claude-code/${file}`);
