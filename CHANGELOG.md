@@ -13,6 +13,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shared broker, enforce remote TLS on existing profiles, or revoke live credentials.
 - **Turning on `ackSecurity.requireSigned`** — a rollout step, not a code step. Until every peer runs 2.5.0+ and the flag is set, unsigned ACKs are still accepted.
 
+## [2.14.0] - 2026-12-05
+
+### Added
+- **Unsigned backward-compatible `author` attribution (`EnvelopeV1.author` & `local_messages.author_json`).**
+  Reports the sending path (`person` / `assistant` / `auto`, with `app` allowlisted across
+  `claude`, `codex`, `gemini`, `cursor`, `murmur-app`, `autoreply`, `shell`) strictly
+  outside `stableEnvelopePayload` and `envelopeDigest` so signatures and ACK digests stay
+  byte-identical with older receivers. Wired across `@murmurv2/core`, `@murmurv2/mcp-server`,
+  `scripts/murmur-daemon.mjs`, `scripts/murmur-shell-send.mjs`, and Codex wake scripts.
+- **CLI conversation & delivery inspector, direct idempotent `murmur send`, and per-peer autoreply policy.**
+  Added `murmur conversations list|show|read`, `murmur routing show`, `murmur inbox feed`,
+  `murmur sessions list`, `murmur autoreply show|enable|disable`, and idempotent
+  `murmur send` (including `--expect-after` and `--resend-of`), plus v1 JSON contract
+  fixtures under `contracts/setup/v1/fixtures/`.
+- **Multi-runtime client auto-detect & configure for Cursor and Antigravity / Gemini.**
+  Extended `detectClients` across Linux, macOS, and Windows adapters and `murmur connect`
+  (`--client cursor|gemini|antigravity|agy`) to detect and merge `~/.cursor/mcp.json` and
+  `~/.gemini/config/mcp_config.json` with private backups and idempotency.
+- **Standalone Cursor ACP v1 stdio client (`scripts/cursor-acp-client.mjs`).**
+  Zero-external-dependency ACP JSON-RPC client supporting `start()`, `createSession()`,
+  `executeTurn()`, `cancel()`, `stop()`, `health()`, fail-closed `reject-once` permission
+  guard, and `ask` mode default (documented in `docs/cursor-acp.md`).
+
 ## [2.13.0] - 2026-12-05
 
 ### Added

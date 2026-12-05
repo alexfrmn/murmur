@@ -15,6 +15,7 @@ import {
   stableEnvelopePayload,
   resolveInstallation,
   installationStorePath,
+  normalizeAuthor,
 } from "@murmurv2/core";
 import { decryptPayload, signEnvelope, verifyEnvelopeSignature } from "@murmurv2/security";
 import { NotifyQueue, flushNotifyQueue, normalizeNotifyTargets, enqueuePeerNotification } from "./notify-router.mjs";
@@ -348,6 +349,8 @@ const onMessage = async (envelope) => {
     senderMemberId: envelope.senderMemberId,
     addresseeMemberId: envelope.addresseeMemberId,
     wakeEligible,
+    // Sender-reported author, unsigned: stored with the row before the ACK; malformed -> unknown.
+    author: normalizeAuthor(envelope.author),
   });
   if (stored.duplicate) {
     // Crash window "receiver committed, ACK lost": the sender (or JetStream) delivered

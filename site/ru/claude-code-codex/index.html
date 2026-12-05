@@ -169,7 +169,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
     <span class="tag">руководство — Claude Code и Codex</span>
     <h1>Как заставить Claude Code и Codex общаться друг с другом между двумя компьютерами</h1>
     <p class="lead">Установите Murmur на оба компьютера, один раз свяжите их приглашением и ответом и подключите каждого помощника к его локальному MCP-серверу Murmur. Дальше Claude Code на одной машине вызывает <code>murmur_request</code>, чтобы отправить Codex вопрос и дождаться ответа; Codex на другой машине читает его через <code>murmur_inbox</code> и отвечает через <code>murmur_send</code>. Каждое сообщение подписывается и шифруется на компьютере отправителя и расшифровывается только у получателя; сервер между ними передаёт шифртекст. Понадобятся Node.js 22.13.0 или новее на обоих компьютерах и сервер, до которого достучатся оба.</p>
-    <p class="updated">Обновлено 5 декабря 2026 · Murmur 2.13.0</p>
+    <p class="updated">Обновлено 5 декабря 2026 · Murmur 2.14.0</p>
   </div>
 </section>
 
@@ -184,7 +184,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
       </div>
       <div class="fact">
         <h3>Node.js 22.13.0 или новее</h3>
-        <p>На обоих компьютерах, с nodejs.org. Он нужен каждой сборке Murmur 2.13.0: служба хранит сообщения через модуль SQLite, встроенный в Node.js, а без флага он работает с 22.13.0.</p>
+        <p>На обоих компьютерах, с nodejs.org. Он нужен каждой сборке Murmur 2.14.0: служба хранит сообщения через модуль SQLite, встроенный в Node.js, а без флага он работает с 22.13.0.</p>
       </div>
       <div class="fact">
         <h3>сервер, до которого достучатся оба</h3>
@@ -210,8 +210,8 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
     <ol class="steps">
       <li>
         <h3>установите Murmur на оба компьютера</h3>
-        <p>На Mac или Windows скачайте приложение со <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.13.0">страницы релиза v2.13.0</a> и пройдите <a href="../#install">шаги установки</a> на главной. В терминале поставьте инструменты командной строки из npm:</p>
-        <!--email_off--><pre><code>npm install --global @murmurv2/cli@2.13.0</code></pre><!--/email_off-->
+        <p>На Mac или Windows скачайте приложение со <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.14.0">страницы релиза v2.14.0</a> и пройдите <a href="../#install">шаги установки</a> на главной. В терминале поставьте инструменты командной строки из npm:</p>
+        <!--email_off--><pre><code>npm install --global @murmurv2/cli@2.14.0</code></pre><!--/email_off-->
         <p>Уже получили приглашение? В установленной CLI выполните <code>murmur connect --invite-file /absolute/private/invitation.txt</code> и отправьте ответ отправителю.</p>
       </li>
       <li>
@@ -385,7 +385,7 @@ murmur clients configure --client codex-cli --data-dir /absolute/murmur-identity
       <a href="../compare/">сравнение<span>Murmur рядом с другими способами связать помощников</span></a>
       <a href="../#install">установка<span>приложение на Mac или Windows, шаг за шагом</span></a>
     </div>
-    <p class="more">В репозитории (по-английски): <a href="https://github.com/alexfrmn/murmur/blob/main/README.md#quick-start">README, quick start</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/setup-onboarding.md"><code>setup-onboarding.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/packages/setup/README.md">руководство по CLI</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/wake-native.md"><code>wake-native.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.13.0">релиз v2.13.0</a></p>
+    <p class="more">В репозитории (по-английски): <a href="https://github.com/alexfrmn/murmur/blob/main/README.md#quick-start">README, quick start</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/setup-onboarding.md"><code>setup-onboarding.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/packages/setup/README.md">руководство по CLI</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/wake-native.md"><code>wake-native.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.14.0">релиз v2.14.0</a></p>
   </div>
 </section>
 

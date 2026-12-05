@@ -203,20 +203,39 @@ export function createWindowsAdapter(options: WindowsOptions = {}): PlatformAdap
       } catch { return usageUnknown(); }
     },
     async detectClients(): Promise<ClientDetection[]> {
+      const hasExecutable = async (command: string) => {
+        for (const dir of (env.PATH ?? env.Path ?? '').split(';')) {
+          if (!paths.isAbsolute(dir)) continue;
+          for (const suffix of ['.exe', '.cmd', '.bat']) {
+            try { if ((await stat(paths.join(dir, command + suffix))).isFile()) return true; } catch {}
+          }
+        }
+        return false;
+      };
+      const hasDirectory = async (dirPath: string) => (await stat(dirPath).catch(() => null))?.isDirectory() === true;
+      const joinFs = process.platform === 'win32' || /^[A-Za-z]:/.test(home) || home.includes('\\') ? paths.join : path.join;
       const rows: ClientDetection[] = [];
       for (const [id, command, configPath, format] of [
         ['claude-code', 'claude', env.CLAUDE_CONFIG_DIR ? null : paths.join(home, '.claude.json'), 'json'],
         ['codex-cli', 'codex', paths.join(env.CODEX_HOME || paths.join(home, '.codex'), 'config.toml'), 'toml'],
       ] as const) {
-        let installed = false;
-        for (const dir of (env.PATH ?? env.Path ?? '').split(';')) {
-          if (!paths.isAbsolute(dir)) continue;
-          for (const suffix of ['.exe', '.cmd', '.bat']) {
-            try { if ((await stat(paths.join(dir, command + suffix))).isFile()) installed = true; } catch {}
-          }
-        }
+        const installed = await hasExecutable(command);
         rows.push({ id, installed, configPath: configPath && paths.isAbsolute(configPath) ? configPath : null, format });
       }
+      const cursorConfig = paths.join(home, '.cursor', 'mcp.json');
+      rows.push({
+        id: 'cursor',
+        installed: (await hasExecutable('cursor')) || (await hasExecutable('agent')) || (await hasDirectory(joinFs(home, '.cursor'))),
+        configPath: paths.isAbsolute(cursorConfig) ? cursorConfig : null,
+        format: 'json',
+      });
+      const geminiConfig = paths.join(home, '.gemini', 'config', 'mcp_config.json');
+      rows.push({
+        id: 'gemini',
+        installed: (await hasExecutable('agy')) || (await hasExecutable('gemini')) || (await hasDirectory(joinFs(home, '.gemini'))),
+        configPath: paths.isAbsolute(geminiConfig) ? geminiConfig : null,
+        format: 'json',
+      });
       return rows;
     },
   };

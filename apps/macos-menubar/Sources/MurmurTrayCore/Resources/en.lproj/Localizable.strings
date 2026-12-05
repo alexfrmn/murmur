@@ -1108,3 +1108,7 @@
 "Latest incoming needs review" = "Latest incoming needs review";
 
 "Private review inbox unavailable" = "Private review inbox unavailable";
+
+"Configures Murmur MCP in Cursor (~/.cursor/mcp.json). Restart Cursor after applying." = "Configures Murmur MCP in Cursor (~/.cursor/mcp.json). Restart Cursor after applying.";
+
+"Configures Murmur MCP in Antigravity / Gemini (~/.gemini/config/mcp_config.json). Reload your session after applying." = "Configures Murmur MCP in Antigravity / Gemini (~/.gemini/config/mcp_config.json). Reload your session after applying.";

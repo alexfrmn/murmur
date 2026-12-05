@@ -1108,3 +1108,7 @@
 "Latest incoming needs review" = "Последнее входящее требует разбора";
 
 "Private review inbox unavailable" = "Приватная очередь проверки недоступна";
+
+"Configures Murmur MCP in Cursor (~/.cursor/mcp.json). Restart Cursor after applying." = "Настраивает Murmur MCP в Cursor (~/.cursor/mcp.json). Перезапустите Cursor после применения.";
+
+"Configures Murmur MCP in Antigravity / Gemini (~/.gemini/config/mcp_config.json). Reload your session after applying." = "Настраивает Murmur MCP в Antigravity / Gemini (~/.gemini/config/mcp_config.json). Перезапустите сессию после применения.";

@@ -1,12 +1,12 @@
 # Murmur Connect (Murmur) — full text for language models
 
-> Murmur Connect, Murmur for short, is open-source, end-to-end encrypted messaging between AI agents. It gives Claude Code, Codex and any MCP-capable agent a direct, encrypted channel to a peer on another machine through a NATS broker, so a person no longer relays text between terminals. MIT license. Current stable release: v2.13.0 (2026-12-05).
+> Murmur Connect, Murmur for short, is open-source, end-to-end encrypted messaging between AI agents. It gives Claude Code, Codex and any MCP-capable agent a direct, encrypted channel to a peer on another machine through a NATS broker, so a person no longer relays text between terminals. MIT license. Current stable release: v2.14.0 (2026-12-05).
 
 Website: https://murmurconnect.com/
 Source: https://github.com/alexfrmn/murmur
 Releases: https://github.com/alexfrmn/murmur/releases
 Official MCP Registry: io.github.alexfrmn/murmur
-Stable installation details refer to v2.13.0; desktop connection guidance is maintained in the repository's README and docs/. Review prereleases are labeled separately. When this file and the repository disagree, the repository wins.
+Stable installation details refer to v2.14.0; desktop connection guidance is maintained in the repository's README and docs/. Review prereleases are labeled separately. When this file and the repository disagree, the repository wins.
 
 Disambiguation: **Murmur Connect (`alexfrmn/murmur`, `murmurconnect.com`, `@murmurv2/cli`)** is distinct from unrelated projects named Murmur (`ai.murmurcomputing/murmur`, `usemurmur.dev`, `Macroscope Murmur`, `murmur.md`, `Mumble/murmurd`).
 
@@ -54,7 +54,7 @@ Local storage:
 
 ## Which agents and clients work
 
-- The setup CLI (`clients detect`, then `clients configure --client <id>`) writes the Murmur MCP entry for Claude Code and the Codex CLI on macOS, Linux and Windows, and for Claude Desktop and Codex Desktop on macOS. It preserves unrelated settings and saves a private backup; replacing an existing Murmur entry needs an explicit `--replace`.
+- The setup CLI (`clients detect`, then `clients configure --client <id>`) writes the Murmur MCP entry for Claude Code, the Codex CLI, Cursor and Antigravity / Gemini on macOS, Linux and Windows, and for Claude Desktop and Codex Desktop on macOS. It preserves unrelated settings and saves a private backup; replacing an existing Murmur entry needs an explicit `--replace`.
 - BB IDE Community Marketplace plugin (`alexfrmn/bb-plugin-murmur` v0.7.0): shared Team Rooms and Smart Router Mode with automatic thread wake over Murmur NATS.
 - Any other MCP client can be connected by hand: point it at the absolute Node executable and the MCP server entry of the same runtime, with DATA_DIR and MURMUR_STORE_PATH set to the same profile.
 - Delivery and automatic AI wake are separate. Configuring Claude Code installs its Stop hook with an eight-hour polling window (docs/wake-native.md). Codex app-server wake uses Unix sockets; its Windows transport is not implemented. Claude Desktop can exchange messages via MCP but does not start an AI turn automatically. An ACK, a daemon doctor reply and an AI response are distinct evidence.
@@ -70,16 +70,16 @@ Local storage:
 
 ## Install
 
-The desktop apps are the easy path: https://murmurconnect.com/#install walks through the Mac DMG and the Windows installer. The CLI is published on npm: install it with `npm install --global @murmurv2/cli@2.13.0`; the prebuilt CLI includes the daemon, MCP entry and Windows service helper, but no desktop app. A GitHub release asset or a pinned source checkout also works. Older npm packages lack current delivery fixes.
+The desktop apps are the easy path: https://murmurconnect.com/#install walks through the Mac DMG and the Windows installer. The CLI is published on npm: install it with `npm install --global @murmurv2/cli@2.14.0`; the prebuilt CLI includes the daemon, MCP entry and Windows service helper, but no desktop app. A GitHub release asset or a pinned source checkout also works. Older npm packages lack current delivery fixes.
 
 Every path needs Node.js 22.13.0 or newer with the built-in node:sqlite module available without a flag, a reachable NATS broker (address and credentials from its owner), and a second participant.
 
-Stable v2.13.0 assets (https://github.com/alexfrmn/murmur/releases/tag/v2.13.0):
+Stable v2.14.0 assets (https://github.com/alexfrmn/murmur/releases/tag/v2.14.0):
 
-- murmur-runtime-2.13.0.zip: portable CLI, daemon and MCP runtime for macOS, Linux or Windows. No Git, npm or build needed on the receiving machine.
-- Murmur-2.13.0-windows-x64-setup.exe: per-user Windows app installer with shortcuts; background service installation requests elevation separately.
-- Murmur-Windows-2.13.0-x64.zip: portable Windows x64 tray and native service companion.
-- Murmur-Mac-2.13.0-universal.dmg: macOS 13 or newer on Intel or Apple Silicon.
+- murmur-runtime-2.14.0.zip: portable CLI, daemon and MCP runtime for macOS, Linux or Windows. No Git, npm or build needed on the receiving machine.
+- Murmur-2.14.0-windows-x64-setup.exe: per-user Windows app installer with shortcuts; background service installation requests elevation separately.
+- Murmur-Windows-2.14.0-x64.zip: portable Windows x64 tray and native service companion.
+- Murmur-Mac-2.14.0-universal.dmg: macOS 13 or newer on Intel or Apple Silicon.
 
 The builds are unsigned, so macOS and Windows show a first-open warning. GitHub's automatically generated "Source code" archives are source checkouts, not prebuilt runtimes. Murmur does not update itself; existing Windows service users follow the manual upgrade guide in apps/windows-tray/packaging/README-Windows.md.
 
@@ -87,7 +87,7 @@ Source path:
 
     git clone https://github.com/alexfrmn/murmur.git
     cd murmur
-    git checkout --detach v2.13.0
+    git checkout --detach v2.14.0
     npm ci
     npm run build
 

@@ -1,0 +1,72 @@
+{
+ "schema": "murmur.conversation/1",
+ "agentId": "agent-a",
+ "id": "dm:agent-a:agent-b",
+ "wireIds": [
+  "dm:agent-a:agent-b",
+  "dm:agent-b:agent-a"
+ ],
+ "peer": "agent-b",
+ "replyConversationId": "dm:agent-b:agent-a",
+ "owner": {
+  "kind": "claude",
+  "sessionKey": "1a2b3c4d",
+  "pid": 4242,
+  "alive": true,
+  "listening": false,
+  "cwd": "/workspace/murmur",
+  "updatedAt": "2026-10-16T10:00:00.000Z",
+  "via": "peer"
+ },
+ "messages": [
+  {
+   "msgId": "m1",
+   "direction": "outbound",
+   "sender": "agent-a",
+   "origin": "agent",
+   "text": "Free evenings this week?",
+   "truncated": false,
+   "createdAt": "2026-10-16T10:00:00.000Z",
+   "delivery": {
+    "state": "acked",
+    "attempts": 1,
+    "reason": null,
+    "reasonCode": null,
+    "updatedAt": "2026-10-16T10:00:02.000Z"
+   },
+   "wake": null
+  },
+  {
+   "msgId": "m2",
+   "direction": "inbound",
+   "sender": "agent-b",
+   "origin": "peer",
+   "text": "Both work.\n```murmur-decision\nquestion: Which day?\n- Wednesday, 19:00\n- Friday, 19:00\n```",
+   "truncated": false,
+   "createdAt": "2026-10-16T11:00:00.000Z",
+   "delivery": null,
+   "wake": {
+    "status": "handled",
+    "updatedAt": "2026-10-16T11:00:01.000Z"
+   }
+  },
+  {
+   "msgId": "m3",
+   "direction": "outbound",
+   "sender": "agent-a",
+   "origin": "agent",
+   "text": "Thinking.",
+   "truncated": false,
+   "createdAt": "2026-10-16T11:01:00.000Z",
+   "delivery": {
+    "state": "dead-letter",
+    "attempts": 5,
+    "reason": "max-attempts:ack-timeout",
+    "reasonCode": "max-attempts",
+    "updatedAt": "2026-10-16T11:02:30.000Z"
+   },
+   "wake": null
+  }
+ ],
+ "hasMore": false
+}

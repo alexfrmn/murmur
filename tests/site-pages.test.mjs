@@ -26,14 +26,14 @@ const LANGS = [
   {
     code: "en", locale: "en_US", other: "ru",
     file: (dir) => `site/${dir}/index.html`, url: (dir) => `${SITE}${dir}/`, assets: "../", home: "site/index.html",
-    updated: /Updated 5 December 2026 · Murmur 2\.13\.0/, published: "2026-09-25", modified: "2026-12-05",
+    updated: /Updated 5 December 2026 · Murmur 2\.14\.0/, published: "2026-09-25", modified: "2026-12-05",
     switcher: (dir) => `<a class="language" href="../ru/${dir}/" hreflang="ru"`,
     rules: compile(vocabulary.forbidden.en),
   },
   {
     code: "ru", locale: "ru_RU", other: "en",
     file: (dir) => `site/ru/${dir}/index.html`, url: (dir) => `${SITE}ru/${dir}/`, assets: "../../", home: "site/ru/index.html",
-    updated: /Обновлено 5 декабря 2026 · Murmur 2\.13\.0/, published: "2026-09-29", modified: "2026-12-05",
+    updated: /Обновлено 5 декабря 2026 · Murmur 2\.14\.0/, published: "2026-09-29", modified: "2026-12-05",
     switcher: (dir) => `<a class="language" href="../../${dir}/" hreflang="en"`,
     rules: compile(vocabulary.forbidden.ru),
   },
@@ -210,7 +210,7 @@ test("the sitemap lists both language versions of every guide and each home page
 test("release metadata and one-command onboarding agree across the site", () => {
   for (const file of ["site/index.html", "site/ru/index.html", "site/llms.txt", "site/llms-full.txt"]) {
     const content = read(file);
-    assert.match(content, /(?:Current stable release|Текущий стабильный релиз): v2\.13\.0 \(2026-12-05\)/);
+    assert.match(content, /(?:Current stable release|Текущий стабильный релиз): v2\.14\.0 \(2026-12-05\)/);
     assert.match(content, /murmur connect --invite-file /);
   }
 });

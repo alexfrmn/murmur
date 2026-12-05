@@ -156,7 +156,7 @@ test('client detection uses executable permission and desktop bundle IDs; never 
   }
   const adapter = createDarwinAdapter({ homeDir: f.home, uid: 501, applicationDirs: [apps], executableDirs: [bin], env: { PATH: `${bin}:.:`, CODEX_HOME: path.join(f.home, 'custom codex') }, run: async (file, args) => ok(args.at(-1).includes('Claude.app') ? 'com.anthropic.claudefordesktop\n' : 'com.openai.codex\n') });
   const detections = await adapter.detectClients(f.ctx);
-  assert.deepEqual(detections.map(x => x.installed), [true, true, false, true]);
+  assert.deepEqual(detections.slice(0, 4).map(x => x.installed), [true, true, false, true]);
   assert.equal(detections[2].configPath, path.join(f.home, 'custom codex', 'config.toml'));
   assert.equal(detections[0].configPath, path.join(f.home, '.claude.json'));
   assert.equal(await fs.stat(detections[0].configPath).then(() => true, () => false), false);

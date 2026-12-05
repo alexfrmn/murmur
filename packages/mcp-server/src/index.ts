@@ -47,6 +47,20 @@ const dbPath = installationStorePath(dataDir, 'murmur.db', process.env.MURMUR_ST
 const channelRosterPath = installationStorePath(dataDir, 'channel-roster.db', process.env.MURMUR_CHANNEL_ROSTER_PATH);
 // One stdio connection is one chat session. Callers cannot impersonate another
 // session/agent through tool arguments; hosts may supply their stable session ID.
+/** How this server's letters are sent, reported unsigned on the envelope (core normalizeAuthor): an
+ * assistant, and which one when its environment says so. Unknown stays null. */
+const sendingAuthor = {
+  kind: "assistant" as const,
+  app: process.env.CODEX_THREAD_ID
+    ? ("codex" as const)
+    : process.env.CLAUDE_CODE_SESSION_ID
+      ? ("claude" as const)
+      : (process.env.ANTIGRAVITY_CLI || process.env.GEMINI_CLI || process.env.GEMINI_SESSION_ID)
+        ? ("gemini" as const)
+        : (process.env.CURSOR_SESSION_ID || process.env.CURSOR_TRACE_ID)
+          ? ("cursor" as const)
+          : null,
+};
 const presenceSessionId = (process.env.MURMUR_SESSION_ID || process.env.CODEX_THREAD_ID || process.env.CLAUDE_CODE_SESSION_ID || `mcp:${randomUUID()}`).trim();
 const requestWaitDir = path.resolve(dataDir, ".codex-request-waits");
 const taskBindingDir = path.resolve(dataDir, ".codex-task-bindings");
@@ -463,6 +477,7 @@ const handleTool = async (name: string, args: Record<string, unknown>): Promise<
       payloadNonce: encrypted.nonce,
       signature: "",
       ...routing,
+      author: sendingAuthor,
     };
 
     // Sign
@@ -486,6 +501,7 @@ const handleTool = async (name: string, args: Record<string, unknown>): Promise<
       createdAt: envelope.createdAt,
       transport: "nats",
       ...routing,
+      author: sendingAuthor,
     });
 
     return { msgId, to, conversationId, status: "queued", ...routing };
@@ -545,6 +561,7 @@ const handleTool = async (name: string, args: Record<string, unknown>): Promise<
       payloadNonce: encrypted.nonce,
       signature: "",
       ...routing,
+      author: sendingAuthor,
     };
 
     // Sign
@@ -575,6 +592,7 @@ const handleTool = async (name: string, args: Record<string, unknown>): Promise<
         createdAt: sentAt,
         transport: "nats",
         ...routing,
+        author: sendingAuthor,
       });
     } catch (error) {
       clearSynchronousReplySuppression(suppressionMarker);
@@ -880,7 +898,7 @@ rl.on("line", async (line) => {
     if (req.method === "initialize") {
       ok(req.id, {
         protocolVersion: "2024-11-05",
-        serverInfo: { name: "murmur-v2-mcp", version: "0.2.4" },
+        serverInfo: { name: "murmur-v2-mcp", version: "0.2.5" },
         capabilities: { tools: {} },
         instructions: serverInstructions,
       });

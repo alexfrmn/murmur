@@ -425,6 +425,11 @@ export function createDarwinAdapter(options: DarwinOptions = {}): PlatformAdapte
     }
     const claudeCli = await hasExecutable("claude");
     const bundledCode = !claudeCli && await hasBundledClaudeCode();
+    const hasDirectory = async (dirPath: string) => (await fs.stat(dirPath).catch(() => null))?.isDirectory() === true;
+    let cursorApp = false;
+    for (const dir of appDirs) {
+      if (await hasDirectory(path.join(absolute(dir, "applicationDir"), "Cursor.app"))) { cursorApp = true; break; }
+    }
     return [
       { id: "claude-code", installed: claudeCli || bundledCode, configPath: claudeConfig, format: "json",
         ...(bundledCode ? { detail: "Claude Code in the Claude desktop application" } : {}),
@@ -432,6 +437,10 @@ export function createDarwinAdapter(options: DarwinOptions = {}): PlatformAdapte
       { id: "claude-desktop", installed: claudeDesktop, configPath: path.join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json"), format: "json" },
       { id: "codex-cli", installed: await hasExecutable("codex"), configPath: codexConfig, format: "toml" },
       { id: "codex-desktop", installed: await hasApp(["Codex.app", "ChatGPT.app"], "com.openai.codex"), configPath: codexConfig, format: "toml" },
+      { id: "cursor", installed: (await hasExecutable("cursor")) || (await hasExecutable("agent")) || cursorApp || (await hasDirectory(path.join(home, ".cursor"))),
+        configPath: path.join(home, ".cursor", "mcp.json"), format: "json" },
+      { id: "gemini", installed: (await hasExecutable("agy")) || (await hasExecutable("gemini")) || (await hasDirectory(path.join(home, ".gemini"))),
+        configPath: path.join(home, ".gemini", "config", "mcp_config.json"), format: "json" },
     ];
   }
   return { manager: "launchd" as const, status, install, start, stop, detectClients, profileUsage,
