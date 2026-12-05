@@ -18,7 +18,7 @@ type PrivateFile = 'invite-file' | 'reply-file' | 'token-file';
 async function privateText(file: string, role: PrivateFile): Promise<string> {
   if (!path.isAbsolute(file)) throw new Error('onboarding.file-must-be-absolute');
   // Name the option and the reason, never the path or contents: this is what a new user acts on.
-  const handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0)).catch((e: NodeJS.ErrnoException) => {
+  const handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0)).catch((e: NodeJS.ErrnoException) => {
     if (e.code === 'ENOENT') throw new Error(`onboarding.${role}-not-found`);
     if (e.code === 'EPERM' || e.code === 'EACCES') throw new Error(`onboarding.${role}-access-denied`);
     throw e;
@@ -26,7 +26,16 @@ async function privateText(file: string, role: PrivateFile): Promise<string> {
   try {
     const info = await handle.stat();
     if (!info.isFile() || info.size > 16384) throw new Error('onboarding.file-invalid');
-    return (await handle.readFile('utf8')).trim();
+    // Bound the read even if the file grows after stat.
+    const buffer = Buffer.alloc(16385);
+    let size = 0;
+    while (size < buffer.length) {
+      const { bytesRead } = await handle.read(buffer, size, buffer.length - size, null);
+      if (!bytesRead) break;
+      size += bytesRead;
+    }
+    if (size > 16384) throw new Error('onboarding.input-too-large');
+    return buffer.subarray(0, size).toString('utf8').trim();
   } finally { await handle.close(); }
 }
 /** Resolve existing ancestors without erasing symlink/.. filesystem semantics. */
@@ -91,14 +100,19 @@ async function restrictToCurrentUser(target: string, directory: boolean) {
   await execFileAsync(system32('icacls.exe'), [target, '/inheritance:r', '/grant:r', `*${sid}:${inherit}(F)`, `*S-1-5-18:${inherit}(F)`], { windowsHide: true })
     .catch(() => { throw new Error('onboarding.private-acl-failed'); });
 }
-const encodeBlob = (value: unknown) => {
-  const text = 'MURMUR:' + Buffer.from(JSON.stringify(value)).toString('base64url');
+const encodeBlob = (value: unknown, prefix = 'MURMUR:') => {
+  const text = prefix + Buffer.from(JSON.stringify(value)).toString('base64url');
   if (Buffer.byteLength(text + '\n') > 16384) throw new Error('onboarding.input-too-large');
   return text;
 };
-async function outputBlob(file: string, text: string, beforeWrite?: () => Promise<void>) {
+async function outputBlob(file: string, text: string, beforeWrite?: () => Promise<void>, skipOccupied = false) {
   if (!path.isAbsolute(file)) throw new Error('onboarding.output-must-be-absolute');
-  const handle = await open(file, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0), 0o600);
+  const handle = await open(file, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0), 0o600)
+    .catch((error: NodeJS.ErrnoException) => {
+      if (skipOccupied && error.code === 'EEXIST') return null;
+      throw error;
+    });
+  if (!handle) return false;
   let written = false;
   try {
     // Protect the still-empty output before writing the invitation credential.
@@ -107,6 +121,7 @@ async function outputBlob(file: string, text: string, beforeWrite?: () => Promis
     await handle.writeFile(text + '\n'); await handle.sync();
     written = true;
   } finally { await handle.close(); if (!written) await unlink(file).catch(() => {}); }
+  return true;
 }
 async function locked<T>(c: ServiceContext, fn: () => Promise<T>) {
   // mkdir reports a path only when it created something: never rewrite an existing profile's ACL.
@@ -147,6 +162,26 @@ async function saveChanged(c: ServiceContext, previous: AgentConfig | null, next
 }
 const publicPeer = (c: AgentConfig) => ({ agentId: c.agentId, subject: c.subject,
   encryption: { publicKey: c.keys.encryption.publicKey }, signing: { publicKey: c.keys.signing.publicKey } });
+async function connectInviteText(options: { inviteFile?: string; invitation?: string; inviteArgument?: string }) {
+  let text = options.invitation ?? options.inviteArgument ?? '';
+  if (options.inviteFile !== undefined) text = await privateText(path.resolve(options.inviteFile), 'invite-file');
+  // Text with line breaks cannot be a normal CLI file argument. A single-line
+  // argument may instead name an existing file (including a relative path).
+  else if (options.inviteArgument && !/[\x00-\x1f\x7f]/.test(text) && Buffer.byteLength(text) < 4096) {
+    const file = path.resolve(text);
+    try { text = await privateText(file, 'invite-file'); }
+    catch (error) {
+      if (!(error instanceof Error && error.message === 'onboarding.invite-file-not-found')
+        && !['ENAMETOOLONG', 'ENOTDIR', 'EINVAL'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error;
+    }
+  }
+  if (Buffer.byteLength(text) > 16384) throw new Error('onboarding.input-too-large');
+  const tokens = [...new Set(text.match(/MURMUR:[A-Za-z0-9+/=_-]+/g) ?? [])];
+  if (tokens.length > 1) throw new Error('connect.multiple-invitations');
+  if (!tokens.length) throw new Error('onboarding.invalid-blob');
+  return tokens[0];
+}
+
 async function readBlob(input: { file?: string; text?: string }, type: 'invite' | 'reply') {
   if ((input.file === undefined) === (input.text === undefined)) throw new Error('onboarding.input-required');
   const text = (input.file !== undefined ? await privateText(input.file, `${type}-file`) : input.text!).trim();
@@ -190,21 +225,26 @@ export async function initialize(c: ServiceContext, options: { agentId: string; 
     return { schema: 'murmur.init/1', agentId: config.agentId, dataDir: c.dataDir, serviceName: c.serviceName, existing: false };
   });
 }
-export async function invite(c: ServiceContext, outFile?: string, options: { brokerUrl?: string } = {}) {
+export async function invite(c: ServiceContext, outFile?: string, options: { brokerUrl?: string; printSecret?: boolean } = {}) {
   if (outFile !== undefined) await validateOutput(c, outFile);
   const config = await loadConfig(c);
   const server = invitationServerAddress(options.brokerUrl ?? config.natsUrl);
   const invitation = encodeBlob({ v: 1, type: 'invite', ...publicPeer(config), natsUrl: server, ...(config.natsToken ? { natsToken: config.natsToken } : {}) });
   if (outFile !== undefined) await outputBlob(outFile, invitation);
   const containsBrokerCredential = !!config.natsToken;
-  return { schema: 'murmur.invite/1', file: outFile ?? null, invitation, containsBrokerCredential,
+  const secretRedacted = outFile !== undefined && !options.printSecret;
+  return { schema: 'murmur.invite/1', file: outFile ?? null,
+    ...(outFile !== undefined ? { outFile, secretRedacted } : {}),
+    ...(!secretRedacted ? { invitation } : {}), containsBrokerCredential,
     instruction: containsBrokerCredential
       ? 'This Invitation contains a Server access key. Send it personally to your colleague. After exchanging the Reply, check the connection.'
       : 'This Invitation contains your Identity and the Server address. Send it to your colleague. After exchanging the Reply, check the connection.' };
 }
-export async function join(c: ServiceContext, options: { agentId: string; inviteFile?: string; invitation?: string; replyOut?: string } & BrokerInputFiles) {
+export async function join(c: ServiceContext, options: { agentId: string; inviteFile?: string; invitation?: string; inviteArgument?: string; replyOut?: string; connect?: boolean } & BrokerInputFiles) {
   if (options.replyOut !== undefined) await validateOutput(c, options.replyOut);
-  const incoming = await readBlob({ file: options.inviteFile, text: options.invitation }, 'invite');
+  const incoming = await readBlob(options.connect
+    ? { text: await connectInviteText(options) }
+    : { file: options.inviteFile, text: options.invitation }, 'invite');
   const supplied = await readBrokerInputs(options);
   if (incoming.natsToken && (supplied.natsUser || supplied.natsPassword || supplied.natsToken && supplied.natsToken !== incoming.natsToken)) throw new Error('nats-auth-methods-conflict');
   const auth = { ...(incoming.natsToken ? { natsToken: incoming.natsToken } : {}), ...supplied };
@@ -218,12 +258,23 @@ export async function join(c: ServiceContext, options: { agentId: string; invite
     const next = addPeer(config, incoming);
     let backup: string | null = null;
     // Reserve the reply path before changing config: an existing output must not half-import a profile.
-    const reply = encodeBlob({ v: 1, type: 'reply', ...publicPeer(next) });
+    const reply = encodeBlob({ v: 1, type: 'reply', ...publicPeer(next) }, options.connect ? 'MURMUR-REPLY:' : 'MURMUR:');
     const save = async () => { backup = await saveChanged(c, previous, next); };
-    if (options.replyOut !== undefined) await outputBlob(options.replyOut, reply, save);
-    else await save();
+    let replyFile = options.replyOut ?? null;
+    if (replyFile !== null) await outputBlob(replyFile, reply, save);
+    else if (options.connect) {
+      const stem = path.join(path.dirname(c.dataDir), `${next.agentId}-reply`);
+      // The profile parent now exists. Reserve without overwriting even a
+      // symlink or an unrelated file with the suggested name.
+      for (let attempt = 1; attempt <= 100; attempt++) {
+        const candidate = stem + (attempt === 1 ? '' : `-${attempt}`) + '.txt';
+        await validateOutput(c, candidate);
+        if (await outputBlob(candidate, reply, save, true)) { replyFile = candidate; break; }
+      }
+      if (replyFile === null) throw new Error('connect.reply-output-occupied');
+    } else await save();
     return { schema: 'murmur.join/1', agentId: next.agentId, peerId: incoming.agentId, paired: null,
-      replyFile: options.replyOut ?? null, reply, backup, restartRequired: false,
+      replyFile, reply, backup, restartRequired: false,
       contactsReload: { mechanism: 'config-file', state: 'pending' }, serviceName: c.serviceName };
   });
 }

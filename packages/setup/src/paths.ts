@@ -41,3 +41,11 @@ export function resolveContext(options: { dataDir?: string; repoRoot?: string; n
     storePath: paths.join(dataDir, "murmur.db"), logDir: paths.join(dataDir, "logs"),
     ...(clientProjectDir !== undefined ? { clientProjectDir } : {}) };
 }
+
+/** New CLI profiles live beside, not inside, any selected installation. */
+export function defaultProfileDir(agentId: string, platform = process.platform, home = homedir(), env = process.env): string {
+  if (platform === 'win32') return path.win32.join(env.LOCALAPPDATA || path.win32.join(home, 'AppData', 'Local'), 'Murmur', 'profiles', agentId);
+  if (platform === 'darwin') return path.posix.join(home, 'Library', 'Application Support', 'Murmur', 'profiles', agentId);
+  const dataHome = env.XDG_DATA_HOME && path.posix.isAbsolute(env.XDG_DATA_HOME) ? env.XDG_DATA_HOME : path.posix.join(home, '.local', 'share');
+  return path.posix.join(dataHome, 'murmur', 'profiles', agentId);
+}
