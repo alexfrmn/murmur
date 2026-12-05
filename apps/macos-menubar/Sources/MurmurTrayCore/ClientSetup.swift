@@ -22,12 +22,15 @@ public enum ClientSetupError: Error, LocalizedError, Sendable {
 public enum AIClientKind: String, Decodable, Sendable, CaseIterable {
     case claudeCode = "claude-code", claudeDesktop = "claude-desktop"
     case codexCLI = "codex-cli", codexDesktop = "codex-desktop"
+    case cursor = "cursor", gemini = "gemini"
     public var title: String {
         switch self {
         case .claudeCode: "Claude Code"
         case .claudeDesktop: "Claude Desktop"
         case .codexCLI: "Codex CLI"
         case .codexDesktop: "Codex"
+        case .cursor: "Cursor"
+        case .gemini: "Antigravity / Gemini"
         }
     }
     public var setupHint: String {
@@ -38,6 +41,10 @@ public enum AIClientKind: String, Decodable, Sendable, CaseIterable {
             L10n.text("For the Chat tab in Claude Desktop. To use the Code tab, connect Claude Code separately. Chat checks incoming messages when you ask; it does not start a turn automatically.")
         case .codexCLI, .codexDesktop:
             L10n.text("Codex and Codex CLI share this connection. Reload the application you use, then test a returned reply. Automatic wake-up is configured separately.")
+        case .cursor:
+            L10n.text("Configures Murmur MCP in Cursor (~/.cursor/mcp.json). Restart Cursor after applying.")
+        case .gemini:
+            L10n.text("Configures Murmur MCP in Antigravity / Gemini (~/.gemini/config/mcp_config.json). Reload your session after applying.")
         }
     }
 }
