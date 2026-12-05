@@ -72,10 +72,11 @@ need to open a terminal or choose an agent ID.
 Help me accept my Murmur invitation on this computer. Ask me for the path to my saved invitation file, not its contents. Check that Node.js 22.13.0 or newer is available. Install @murmurv2/cli@2.13.0 in a persistent location if needed, then run murmur connect --invite-file with my file path. Do not print or upload the invitation. If I already have a Murmur identity, ask which profile to reuse before creating another. For Cursor, use --client none and guide me through adding a stdio MCP server with the installed murmur executable, arguments mcp serve --data-dir, and the profile path from connect. Do not replace existing client settings or ask for elevation without showing me why. Give me only the resulting MURMUR-REPLY line to send back to the inviter, plus any service or client step that still needs attention. Remind me to restart this AI client.
 ```
 
-**Prefer one command?** Once v2.13.0 is published, use:
+**Prefer one command?** Install globally and run `murmur connect` (or use `npx` for one-off exchange):
 
 ```sh
-npx @murmurv2/cli@2.13.0 connect --invite /absolute/path/to/invite.txt
+npm install --global @murmurv2/cli@2.13.0
+murmur connect --invite /absolute/path/to/invite.txt
 ```
 
 For a lasting service and client setup, use the globally installed `murmur`
@@ -97,8 +98,7 @@ separately from the CLI.
 warning is on the website: [murmurconnect.com/#install](https://murmurconnect.com/#install)
 ([по-русски](https://murmurconnect.com/ru/#install)). Below is the path for the CLI and source.
 
-**For the v2.13.0 release**, install the prebuilt
-[CLI from npm](https://www.npmjs.com/package/@murmurv2/cli) once published:
+**`@murmurv2/cli@2.13.0` is published on [npmjs](https://www.npmjs.com/package/@murmurv2/cli).** Install the prebuilt CLI with:
 
 ```sh
 npm install --global @murmurv2/cli@2.13.0

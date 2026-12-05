@@ -1,8 +1,8 @@
 # Onboarding CLI
 
 The `@murmurv2/cli` package exposes the same commands as `murmur`.
-Install the pinned v2.13.0 package once published, or build the checked-out
-source for release rehearsal. Rehearsals do not publish a release.
+Install the pinned v2.13.0 package from npm, or build the checked-out
+source from the `v2.13.0` tag.
 The package contains compiled runtime files and a Windows x64 service helper;
 it needs Node.js >=22.13.0 but no consumer-side compiler or install hooks.
 See the [CLI package guide](../packages/setup/README.md).

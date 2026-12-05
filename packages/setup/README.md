@@ -4,7 +4,7 @@
 The command-line tool of Murmur Connect, known as Murmur for short. Set up your Identity, exchange an Invitation and a Reply, and connect your
 Assistant to Murmur. The executable is `murmur`.
 
-Install the pinned v2.13.0 CLI once published or use a GitHub release asset.
+Install the pinned v2.13.0 CLI from npm or use a GitHub release asset.
 Desktop application installation is on https://murmurconnect.com/#install.
 
 ```sh
