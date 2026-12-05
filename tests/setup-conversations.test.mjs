@@ -22,7 +22,14 @@ const textInput = text => (async function* () { yield Buffer.from(text); })();
 async function fixture(t) {
   const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'murmur-conv-'));
   const home = await fs.mkdtemp(path.join(os.tmpdir(), 'murmur-conv-home-'));
-  t.after(async () => { await fs.rm(dataDir, { recursive: true, force: true }); await fs.rm(home, { recursive: true, force: true }); });
+  let store = null;
+  let outbox = null;
+  t.after(async () => {
+    try { store?.close?.(); } catch {}
+    try { outbox?.close?.(); } catch {}
+    await fs.rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    await fs.rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  });
   const context = resolveContext({ dataDir, repoRoot: root });
   const peer = { signing: await createSigningKeyPair(), encryption: await createKeyPair() };
   const config = { agentId: 'agent-a', subject: 'msg.agent-a', natsUrl: 'nats://127.0.0.1:4222',
@@ -30,8 +37,7 @@ async function fixture(t) {
     peers: { 'agent-b': { subject: 'msg.agent-b', encryption: { publicKey: peer.encryption.publicKey }, signing: { publicKey: peer.signing.publicKey } } },
     wake: { enabled: true } };
   await fs.writeFile(context.configPath, JSON.stringify(config));
-  const store = new SQLiteMessageStore(context.storePath); const outbox = new SQLiteDedupeOutboxStore(context.storePath);
-  t.after(() => { try { store.close?.(); } catch {} try { outbox.close?.(); } catch {} });
+  store = new SQLiteMessageStore(context.storePath); outbox = new SQLiteDedupeOutboxStore(context.storePath);
   const bindings = path.join(path.dirname(context.storePath), '.claude-session-bindings');
   return { context, config, peer, store, outbox, home, bindings, dataDir };
 }

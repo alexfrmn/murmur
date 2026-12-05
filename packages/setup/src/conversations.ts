@@ -449,13 +449,15 @@ async function claudeFolders(context: ServiceContext, home: string) {
   // volumes) are never read: a check like this must not make the app ask for access to them.
   const guarded = ['Downloads', 'Documents', 'Desktop', 'Pictures', 'Movies', 'Music', path.join('Library', 'Mobile Documents')]
     .map(name => path.join(home, name));
+  const hasPath = (raw: string, target: string) =>
+    raw.includes(target) || raw.includes(target.replaceAll('\\', '\\\\')) || raw.includes(target.replaceAll('\\', '/'));
   for (const folder of projects.slice(0, 400)) {
     if (!path.isAbsolute(folder) || folder.startsWith('/Volumes/')) continue;
     if (guarded.some(root => folder === root || folder.startsWith(root + path.sep))) continue;
     const read = async (file: string) => { try { const info = await lstat(file); return info.isFile() && info.size < 262144 ? await readFile(file, 'utf8') : ''; } catch { return ''; } };
     const settings = await read(path.join(folder, '.claude', 'settings.json')) + await read(path.join(folder, '.claude', 'settings.local.json'));
-    const wake = settings.includes('wake-drain-claude') && settings.includes(store);
-    const mcp = (await read(path.join(folder, '.mcp.json'))).includes(data);
+    const wake = settings.includes('wake-drain-claude') && hasPath(settings, store);
+    const mcp = hasPath(await read(path.join(folder, '.mcp.json')), data);
     if (wake || mcp) found.push({ path: folder, wake, mcp });
   }
   return found.sort((a, b) => Number(b.wake) - Number(a.wake));

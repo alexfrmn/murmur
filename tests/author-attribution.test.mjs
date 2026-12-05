@@ -42,10 +42,13 @@ test('normalizeAuthor keeps only known kinds and apps (including gemini and curs
 
 test('the store keeps the first reported author with the row; a replay never replaces it', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'murmur-author-'));
-  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  let store = null;
+  t.after(async () => {
+    try { store?.close?.(); } catch {}
+    await fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  });
   const file = path.join(dir, 'murmur.db');
-  const store = new SQLiteMessageStore(file);
-  t.after(() => store.close());
+  store = new SQLiteMessageStore(file);
   const msgId = randomUUID();
   const row = { conversationId: 'dm:a:b', msgId, direction: 'inbound', sender: 'b', text: 'hi', createdAt: '2026-10-20T10:00:00.000Z', transport: 'nats' };
   const first = await store.append({ ...row, author: { kind: 'assistant', app: 'claude' } });
@@ -83,14 +86,17 @@ test('the store keeps the first reported author with the row; a replay never rep
 
 test('two stores opening an older database at once both get the author column', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'murmur-author-mig-'));
-  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  let stores = [];
+  t.after(async () => {
+    for (const s of stores) { try { s.close(); } catch {} }
+    await fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  });
   const file = path.join(dir, 'murmur.db');
   const old = new DatabaseSync(file);
   old.exec(`CREATE TABLE local_messages (id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, msg_id TEXT NOT NULL, direction TEXT NOT NULL,
     sender TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL, transport TEXT)`);
   old.close();
-  const stores = [new SQLiteMessageStore(file), new SQLiteMessageStore(file)];
-  t.after(() => { stores.forEach(s => s.close()); });
+  stores = [new SQLiteMessageStore(file), new SQLiteMessageStore(file)];
   const row = await stores[1].append({ conversationId: 'dm:a:b', msgId: randomUUID(), direction: 'inbound', sender: 'b', text: 'x', createdAt: '2026-10-20T10:00:00.000Z', author: { kind: 'assistant', app: 'codex' } });
   assert.deepEqual(row.author, { kind: 'assistant', app: 'codex' });
 });
