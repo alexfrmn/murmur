@@ -46,7 +46,8 @@ let child;
 const cliChecks = [];
 try {
   const profile = path.join(temp, 'profile');
-  const env = { ...process.env, NODE_OPTIONS: '', NODE_PATH: '', DATA_DIR: profile,
+  const isolatedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MURMUR_|NATS_)/i.test(key)));
+  const env = { ...isolatedEnv, NODE_OPTIONS: '', NODE_PATH: '', DATA_DIR: profile,
     MURMUR_DATA_DIR: profile, MURMUR_STORE_PATH: path.join(profile, 'murmur.db'),
     MURMUR_CHANNEL_ROSTER_PATH: path.join(profile, 'channel-roster.db'), MURMUR_UPDATE_CHECK: '0' };
   // Match the portable-runtime probe: Windows init applies private ACLs through
@@ -171,7 +172,9 @@ try {
   console.log(JSON.stringify({ ok: true, sourceCommit: manifest.sourceCommit, version: manifest.declaredVersion,
     files: Object.keys(manifest.files).length, nativeVersionExecuted, cli: ['version', 'init', 'status'], cliChecks,
     profileChecks: ['empty-store-override-refused', 'missing-profile-refused-without-store'],
-    mcp: ['initialize', 'tools/list', 'murmur_peers'], daemon: ['Daemon ready', 'SIGTERM'], roundtrip: 'not-tested' }));
+    mcp: ['initialize', 'tools/list', 'murmur_peers'],
+    daemon: ['Daemon ready', process.platform === 'win32' ? 'process terminated (Windows)' : 'SIGTERM exit 0'],
+    daemonTransport: 'loopback NATS wire fixture', roundtrip: 'not-tested' }));
 } finally {
   if (child && child.exitCode === null && child.signalCode === null) {
     const exited = new Promise(resolve => child.once('exit', resolve)); child.kill(); await exited;

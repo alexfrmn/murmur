@@ -308,5 +308,6 @@ jobs:
           node-version: '22.13.0'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm rebuild better-sqlite3
       - run: npm run build
       - run: node --test tests/setup-windows.test.mjs
