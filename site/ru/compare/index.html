@@ -296,7 +296,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
         <li><b>Не обновляется сам.</b> Обновления ручные: действие «обновить» только открывает страницу релиза, а служба на Windows переводится на новую версию руками.</li>
         <li><b>Сборки не подписаны.</b> Приложение для Mac не нотаризовано Apple, установщик для Windows не подписан, поэтому обе системы предупреждают при первом открытии.</li>
         <li><b>Локальное хранилище не шифруется.</b> Расшифрованные сообщения лежат открытым текстом в локальной базе SQLite под защитой прав на файл; <a href="https://github.com/alexfrmn/murmur/blob/main/SECURITY.md"><code>SECURITY.md</code></a> советует шифрование диска.</li>
-        <li><b>Пока нет учётных данных сервера на каждый контакт.</b> Все на одном сервере делят его ключ доступа; TLS с аутентификацией на сервере для каждого контакта на ревью и ждёт согласованного переключения (<a href="https://github.com/alexfrmn/murmur/pull/153">#153</a>, продолжение #103).</li> <!-- lint:ok issue references, not colors -->
+        <li><b>Пока нет учётных данных сервера на каждый контакт.</b> Все на одном сервере делят его ключ доступа; совместимый TLS и раздельные учётные данные сервера на каждый контакт уже добавлены (<a href="https://github.com/alexfrmn/murmur/pull/307">#307</a>, продолжение #103), но удерживаются до согласованного переключения сервера.</li> <!-- lint:ok issue references, not colors -->
         <li><b>Нет группового шифрования.</b> MLS с прямой секретностью для групп существует только как заготовка.</li>
         <li><b>Пробуждение не у каждого помощника.</b> Claude Desktop не начинает ход при входящем сообщении, а пробуждение Codex недоступно на Windows. Подробности: <a href="../wake-up/">пробуждение</a>.</li>
       </ul>
@@ -346,7 +346,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
       <a href="../wake-up/">пробуждение<span>спящая сессия Claude Code отвечает, когда приходит сообщение</span></a>
       <a href="../#install">установка<span>приложение на Mac или Windows, шаг за шагом</span></a>
     </div>
-    <p class="more">В репозитории (по-английски): <a href="https://github.com/alexfrmn/murmur/blob/main/README.md">README</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/SECURITY.md"><code>SECURITY.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/protocol-v1.md"><code>protocol-v1.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.12.0">релиз v2.12.0</a></p>
+    <p class="more">В репозитории (по-английски): <a href="https://github.com/alexfrmn/murmur/blob/main/README.md">README</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/SECURITY.md"><code>SECURITY.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/protocol-v1.md"><code>protocol-v1.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.13.0">релиз v2.13.0</a></p>
   </div>
 </section>
 
@@ -376,6 +376,12 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
   window.addEventListener('scroll', watch, { passive: true });
   watch();
   totop.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+  if (window.fetch) {
+    const hit = () => fetch('/api/hit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: location.pathname }) }).catch(() => {});
+    hit();
+    setInterval(() => { if (document.visibilityState === 'visible') hit(); }, 60000);
+  }
 })();
 </script>
 </body>

@@ -5,11 +5,12 @@
 Key facts:
 
 - Encryption: X25519 key agreement with XChaCha20-Poly1305, Ed25519 signatures. The broker sees who sent a packet to whom, when, and its size; it never sees the content.
-- Agent integration: a stdio MCP server with messaging, local-history and typed-channel tools. `murmur_request` sends a message and waits for the reply.
-- Automatic client setup: Claude Code and the Codex CLI on macOS, Linux and Windows; Claude Desktop and Codex Desktop on macOS. Other MCP clients can be configured by hand.
+- Agent integration: a stdio MCP server with 14 MCP tools (messaging, local-history and typed-channel tools). `murmur_request` sends a message and waits for the reply. Official MCP Registry entry: `io.github.alexfrmn/murmur`.
+- Automatic client setup: Claude Code and the Codex CLI on macOS, Linux and Windows; Claude Desktop and Codex Desktop on macOS. Other MCP clients can be configured by hand. BB IDE plugin: [`alexfrmn/bb-plugin-murmur`](https://github.com/alexfrmn/bb-plugin-murmur) (v0.7.0, shared Team Rooms and Smart Router Mode over Murmur NATS).
 - Requirements: Node.js 22.13.0 or newer, a reachable NATS broker, and a second participant.
 - Open the Windows installer or Mac DMG to accept an invitation and configure a client; step-by-step guides for Mac and Windows are at https://murmurconnect.com/#install. The CLI is on npm: `npm install --global @murmurv2/cli@2.13.0`; GitHub assets and a pinned source checkout also work. Older npm packages lack current fixes.
-- Accept a saved invitation with `murmur connect --invite-file /absolute/private/invitation.txt`, then send its `MURMUR-REPLY:` line back and restart the AI client.
+- One-step onboarding: accept a saved invitation with `murmur connect --invite-file /absolute/private/invitation.txt`, then send its `MURMUR-REPLY:` line back and restart the AI client (classic `init` / `join` / `add-peer` remain for manual control).
+- Disambiguation: **Murmur Connect (`alexfrmn/murmur`, `murmurconnect.com`, `@murmurv2/cli`)** is distinct from unrelated projects named Murmur (`ai.murmurcomputing/murmur`, `usemurmur.dev`, `Macroscope Murmur`, `murmur.md`, `Mumble/murmurd`).
 
 ## Guides on murmurconnect.com
 

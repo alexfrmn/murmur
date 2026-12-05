@@ -344,7 +344,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
       <a href="../compare/">сравнение<span>Murmur рядом с другими способами связать помощников</span></a>
       <a href="../#install">установка<span>приложение на Mac или Windows, шаг за шагом</span></a>
     </div>
-    <p class="more">Источники (по-английски): <a href="https://github.com/alexfrmn/murmur/blob/main/docs/wake-native.md"><code>wake-native.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.12.0">релиз v2.12.0</a> — <a href="https://code.claude.com/docs/en/hooks">справочник по хукам</a> Claude Code</p>
+    <p class="more">Источники (по-английски): <a href="https://github.com/alexfrmn/murmur/blob/main/docs/wake-native.md"><code>wake-native.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.13.0">релиз v2.13.0</a> — <a href="https://code.claude.com/docs/en/hooks">справочник по хукам</a> Claude Code</p>
   </div>
 </section>
 
@@ -374,6 +374,12 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
   window.addEventListener('scroll', watch, { passive: true });
   watch();
   totop.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+  if (window.fetch) {
+    const hit = () => fetch('/api/hit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: location.pathname }) }).catch(() => {});
+    hit();
+    setInterval(() => { if (document.visibilityState === 'visible') hit(); }, 60000);
+  }
 })();
 </script>
 </body>

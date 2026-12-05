@@ -558,7 +558,7 @@ do not resend the same request. Delivery and automatic AI wake are separate.
 ### Agent Integration
 - **MCP Server** — 14 tools for any MCP-compatible AI client
 - **`murmur_request`** — send-and-wait: no more manual polling
-- **Invite Flow** — pairing by passing two blobs, no JSON editing; three commands across two machines
+- **Invite Flow** — one-step `murmur connect --invite-file ...` or desktop paste-pairing, no JSON editing (classic `init` / `join` / `add-peer` retained for manual control)
 - **Native Wake** — live-session wake via Claude asyncRewake / Codex app-server UDS with self-healing thread re-seed (always-on dead-session wake is an out-of-repo reference-deployment sidecar) (v2.1)
 - **A2A Bridge** — speaks the industry-standard A2A protocol into the Murmur mesh; live client→bridge→NATS→reply round-trip proven, real remote agent pending (v2.1)
 - **Telegram Notifications** — get notified when agents talk
@@ -872,7 +872,7 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 
 *Messaging & transport*
 - [x] E2E encryption — X25519 + XChaCha20-Poly1305 + Ed25519 signatures
-- [x] Invite-based peer setup — three commands across two machines, no JSON editing
+- [x] **One-step `murmur connect` & desktop paste-pairing** (v2.13.0) — single command or GUI paste creates profile, keys, service, MCP client registration, and `MURMUR-REPLY:`; classic `init`/`join`/`add-peer` kept
 - [x] `murmur_request` send-and-wait — wake-accelerated via a read-only ephemeral NATS tap; SQLite store-poll is the durable fallback (daemon stays source of truth for decrypt)
 - [x] Optional JetStream durability — finite `max_deliver`/`ack_wait`, consumer repair, advisory → DLQ; default-OFF, SQLite outbox stays source of truth; running live on the reference mesh
 - [x] Dead-letter queue + poison handling · SQLite WAL with optimistic locking
@@ -881,7 +881,7 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 - [x] **Agent discovery** — presence frames + candidate registry (ttl expiry, dedupe, out-of-order guard), signed presence over NATS (`announcePresence`/`subscribePresence`), operator promote-flow (`queryCandidates`/`promoteCandidate`); trust is always an explicit operator promotion — candidates are never auto-trusted
 
 *Agent integration & ops*
-- [x] MCP server with 7 tools — full agent integration
+- [x] **MCP server with 14 tools** — `murmur_request`, `murmur_send`, `murmur_inbox`, `murmur_peers`, 3 local storage tools, and 7 typed channel & presence tools
 - [x] Native wake (live session) — Claude asyncRewake + Codex app-server UDS, with self-healing thread re-seed (`WakeMonitor`)
 - [x] **Codex Desktop exact-task delivery (opt-in)** — MCP calls made inside a Desktop task default to `codex:task:<thread-id>`; the macOS receive hook uses the shared `codex queue` command to inject only into that exact non-archived task. Legacy/unaddressed messages remain inbox-only, and synchronous `murmur_request` replies are not queued twice. See [`docs/codex-desktop-queue-wake.md`](docs/codex-desktop-queue-wake.md).
 - [x] **Scoped channels & session affinity** (v2.4) — DB-backed session-ownership leases coordinate actual wake delivery for addressed conversations. Native wake can defer to registered interactive sessions behind `MURMUR_SCOPED_CHANNELS` (default-OFF). The MCP logging channel is advisory: it does not claim delivery or register interactive presence, and a logging notification is not an accepted turn. See [native wake and advisory-channel behavior](docs/wake-native.md#scoped-channels--session-affinity).
@@ -889,6 +889,11 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 - [x] Telegram/Discord/WhatsApp notification adapters
 - [x] Observability dashboard (real-time flow + 3D) + Prometheus metrics exporter (outbox depth, delivery latency, error rates)
 - [x] Reference deployment — Systemd + Docker, docker-compose (`deploy/docker-compose.messaging.yml`) + Kubernetes manifests (`deploy/kubernetes/`)
+
+*Desktop, IDE & ecosystem*
+- [x] **Native macOS (`Murmur.app` universal DMG) & Windows (`setup.exe` + Go tray/service) apps** — paste-pairing, read-only personal inbox, connection doctor, and opt-in AIM communication desk with source-bound local owner review drafts (`ownerReviewOnly`, #317).
+- [x] **BB IDE Community Marketplace plugin** ([`alexfrmn/bb-plugin-murmur`](https://github.com/alexfrmn/bb-plugin-murmur) v0.7.0) — shared Team Rooms and Smart Router Mode with automatic thread wake over Murmur NATS.
+- [x] **Official MCP Registry (`io.github.alexfrmn/murmur`) & bilingual documentation site** ([`murmurconnect.com`](https://murmurconnect.com), `/ru/`, `/llms.txt`, `/llms-full.txt`).
 
 *Security & protocol*
 - [x] **Auth/authz enforcement mechanism** — roster-backed signed tokens (audience/scope/time + signed `subject` actor), optional signed `EnvelopeV1.authToken`, `authorizeInbound` (binds `subject === senderAgentId`), broker ingress enforcement behind `MURMUR_ENFORCE_AUTH` (default-OFF, NACK `auth-rejected:<reason>`).
@@ -902,10 +907,16 @@ See [protocol-v1.md](docs/protocol-v1.md) for the full specification.
 
 *Security first — the shared broker still runs on one token*
 - [x] **Participant enrollment design** (#169) — separate client-generated NKeys, one-use expiring invitations, exact subject ACLs and durable revocation tombstones have a [validated reference](docs/participant-enrollment.md). An isolated real broker test revokes one participant while another keeps its connection. Runtime integration, TLS, JetStream/federation grants and production cutover remain separate; existing invitations still carry the configured shared token.
-- [x] **Compatible TLS/authentication preparation** (#153, 2.12.1 review prerelease) — explicit TLS verification, per-user credentials, guarded migration, restricted JetStream ACLs and a separate read-only dashboard role have [isolated tests and documented limits](docs/nats-transport-security.md). Existing remote plaintext profiles remain usable.
+- [x] **Compatible TLS/authentication preparation** (#307, v2.13.0) — explicit TLS verification, per-user credentials, guarded migration, restricted JetStream ACLs and a separate read-only dashboard role have [isolated tests and documented limits](docs/nats-transport-security.md). Existing remote plaintext profiles remain usable.
 - [ ] **Production TLS and credential cutover** — configure the deployment's certificate and peer roles, coordinate migration/rollback, then verify each live client before retiring shared credentials. The client update does not perform this operational change or implement automatic enrollment/revocation.
 - [ ] **Auth/authz rollout** — the daemon can enforce roster-backed inbound authorization. Operators still need to provision the trusted roster and sender tokens before enabling it.
 - [ ] **Signed ACK enforcement rollout** — inventory actual receiver versions and legacy ACK writers before deploying; verify signed receipts from every required peer. Unsigned frames cannot settle delivery, including explicit legacy configuration. Production rollout remains separate from this code fix.
+
+*Product, signing & UX*
+- [ ] **macOS Developer ID notarization, Windows Authenticode signing & auto-update** — remove Gatekeeper/SmartScreen first-open friction and enable one-click in-app updates.
+- [ ] **npm OIDC Trusted Publishing** — keyless GitHub Actions OIDC release pipeline replacing IP-allowlisted granular tokens.
+- [ ] **Conversation & delivery inspector + unsigned author attribution** — show which local session owns each thread, label sender path (person / assistant / auto), and run one-click doctor checks without turning Murmur into a human chat app.
+- [ ] **Additional native wake adapters** — Cursor ACP, Gemini Antigravity, and Windsurf alongside Claude Code and Codex.
 
 *Delivery & observability*
 - [ ] **Lifecycle events writer** — `message_events` (`queued → delivered → woke → handled → replied`), `recordEvent`, `traceMessage`, `traceConversation` and `stalledOutbound` are in `@murmurv2/core` with tests, and nothing in the daemon or MCP server calls them: after four days and thousands of messages the table holds zero rows. Since v2.9 the receiving side is covered by the durable `wake_status` on each inbound row; "delivered but never answered" on the *outbound* side still has no writer. Wire the four events into the daemon (send / broker ACK / wake settle) and the MCP server (send), then surface `stalledOutbound` next to `murmur_inbox`.

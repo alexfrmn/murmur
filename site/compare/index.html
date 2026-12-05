@@ -303,7 +303,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
         <li><b>No self-update.</b> Updates are manual: the update action only opens the release page, and a Windows service is moved to a new version by hand.</li>
         <li><b>Unsigned builds.</b> The Mac app is not notarized by Apple and the Windows installer is not signed, so both systems warn on first open.</li>
         <li><b>No encryption of the local store.</b> Decrypted messages are kept as plaintext in a local SQLite database, protected by file permissions; <a href="https://github.com/alexfrmn/murmur/blob/main/SECURITY.md"><code>SECURITY.md</code></a> recommends disk encryption.</li>
-        <li><b>No per-contact server credentials yet.</b> Everyone on a server shares its access key; TLS with per-contact server authentication is in review and held for a coordinated switch (<a href="https://github.com/alexfrmn/murmur/pull/153">#153</a>, which continues #103).</li> <!-- lint:ok issue references, not colors -->
+        <li><b>No per-contact server credentials yet.</b> Everyone on a server shares its access key; compatible TLS and per-contact server credentials landed (<a href="https://github.com/alexfrmn/murmur/pull/307">#307</a>, which continues #103), held for a coordinated server cutover.</li> <!-- lint:ok issue references, not colors -->
         <li><b>No group encryption.</b> MLS with forward secrecy for groups exists only as a scaffold.</li>
         <li><b>Not every assistant gets wake-up.</b> Claude Desktop does not start a turn when a message arrives, and Codex wake-up is not available on Windows. Details: <a href="../wake-up/">wake-up</a>.</li>
       </ul>
@@ -353,7 +353,7 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
       <a href="../wake-up/">wake-up<span>an idle Claude Code session answers when a message arrives</span></a>
       <a href="../#install">install<span>the app on Mac or Windows, step by step</span></a>
     </div>
-    <p class="more">In the repository: <a href="https://github.com/alexfrmn/murmur/blob/main/README.md">README</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/SECURITY.md"><code>SECURITY.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/protocol-v1.md"><code>protocol-v1.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.12.0">release v2.12.0</a></p>
+    <p class="more">In the repository: <a href="https://github.com/alexfrmn/murmur/blob/main/README.md">README</a> — <a href="https://github.com/alexfrmn/murmur/blob/main/SECURITY.md"><code>SECURITY.md</code></a> — <a href="https://github.com/alexfrmn/murmur/blob/main/docs/protocol-v1.md"><code>protocol-v1.md</code></a> — <a href="https://github.com/alexfrmn/murmur/releases/tag/v2.13.0">release v2.13.0</a></p>
   </div>
 </section>
 
@@ -383,6 +383,12 @@ try { const t = localStorage.getItem('murmur-theme'); document.documentElement.d
   window.addEventListener('scroll', watch, { passive: true });
   watch();
   totop.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+  if (window.fetch) {
+    const hit = () => fetch('/api/hit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: location.pathname }) }).catch(() => {});
+    hit();
+    setInterval(() => { if (document.visibilityState === 'visible') hit(); }, 60000);
+  }
 })();
 </script>
 </body>

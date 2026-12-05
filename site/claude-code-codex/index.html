@@ -415,6 +415,12 @@ murmur clients configure --client codex-cli --data-dir /absolute/murmur-identity
   window.addEventListener('scroll', watch, { passive: true });
   watch();
   totop.addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+  if (window.fetch) {
+    const hit = () => fetch('/api/hit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: location.pathname }) }).catch(() => {});
+    hit();
+    setInterval(() => { if (document.visibilityState === 'visible') hit(); }, 60000);
+  }
 })();
 </script>
 </body>
