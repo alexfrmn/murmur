@@ -55,6 +55,10 @@ An explicit `--reply-out` must be new, outside the profile, with an existing par
 not discard the saved Reply. `paired: null` means no round trip has been proven.
 After the inviter imports the Reply, run `doctor --peer ID` using this profile,
 restart the configured client and check an actual returned message.
+The 2.13 desktop apps accept both Reply prefixes. If an older tray rejects
+`MURMUR-REPLY:`, the inviter can import the returned file with
+`murmur add-peer --reply-file /private/returned-reply.txt --data-dir /absolute/inviter-profile`
+or upgrade the app. No new Identity is required.
 
 ## Individual commands and guarantees
 

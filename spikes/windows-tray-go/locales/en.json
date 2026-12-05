@@ -256,7 +256,7 @@
   "pairing.pasteReply": "Paste a colleague’s Reply…",
   "pairing.preferenceFailed": "Could not save the next step. You can still use Contacts → Paste a colleague’s Reply.",
   "pairing.replyCopied": "The Reply is copied. Send it to your colleague.",
-  "pairing.replyHint": "Paste the complete MURMUR: Reply from the colleague you invited.",
+  "pairing.replyHint": "Paste the complete Reply line from the colleague you invited.",
   "pairing.sendReply": "Send this line to your colleague in a messenger. They must paste it into Murmur to finish adding you.",
   "pairing.tooLarge": "This line is too long. Ask your colleague to send the original Invitation or Reply, up to 16 KiB.",
   "pairing.wrongInvite": "This Invitation does not match the existing Identity. Choose the intended Identity before trying again.",

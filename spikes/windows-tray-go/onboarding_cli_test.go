@@ -7,11 +7,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
 
-// Two real CLI profiles, no Service or Assistant mutation and no exchange files.
+// Two real CLI profiles, no Service or Assistant mutation.
 func TestOnboardingAgainstTheRealCLI(t *testing.T) {
 	node, err := exec.LookPath("node")
 	root, _ := filepath.Abs(filepath.Join("..", ".."))
@@ -82,6 +83,22 @@ func TestOnboardingAgainstTheRealCLI(t *testing.T) {
 	files, err := os.ReadDir(exchange)
 	if err != nil || len(files) != 2 {
 		t.Fatal("unexpected exchange file")
+	}
+	// A recipient using the v2.13 CLI can recover a Reply for an existing
+	// profile. The tray must forward the new prefix unchanged on stdin.
+	replyPath := filepath.Join(sandbox, "connect-reply.txt")
+	out, err = runSetupCLIInput(ctx, me, invitation.Invitation, "connect", "--invite-stdin",
+		"--agent-id", "fixture-b", "--data-dir", me.Profile, "--reply-out", replyPath, "--no-service", "--client", "none", "--json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var connected struct{ Schema, Reply string }
+	if json.Unmarshal(out, &connected) != nil || connected.Schema != "murmur.connect/1" ||
+		!strings.HasPrefix(connected.Reply, "MURMUR-REPLY:") {
+		t.Fatal("bad connect receipt")
+	}
+	if peer, err = importReply(cli, input, "fixture-a", "Reply:\n"+connected.Reply+"\n— colleague"); err != nil || peer != "fixture-b" {
+		t.Fatal("connect Reply import failed", err)
 	}
 	before, err := os.ReadFile(filepath.Join(inviter.Profile, "agent-config.json"))
 	if err != nil {
