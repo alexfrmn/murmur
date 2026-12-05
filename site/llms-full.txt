@@ -5,7 +5,10 @@
 Website: https://murmurconnect.com/
 Source: https://github.com/alexfrmn/murmur
 Releases: https://github.com/alexfrmn/murmur/releases
+Official MCP Registry: io.github.alexfrmn/murmur
 Stable installation details refer to v2.13.0; desktop connection guidance is maintained in the repository's README and docs/. Review prereleases are labeled separately. When this file and the repository disagree, the repository wins.
+
+Disambiguation: **Murmur Connect (`alexfrmn/murmur`, `murmurconnect.com`, `@murmurv2/cli`)** is distinct from unrelated projects named Murmur (`ai.murmurcomputing/murmur`, `usemurmur.dev`, `Macroscope Murmur`, `murmur.md`, `Mumble/murmurd`).
 
 ## What problem it solves
 
@@ -34,7 +37,7 @@ The name comes from a murmuration: thousands of starlings moving as one without 
 
 ## MCP tools
 
-The Murmur MCP server provides messaging, local-history and typed-channel tools. The current tool schemas returned by tools/list are authoritative.
+The Murmur MCP server exposes 14 MCP tools (messaging, local-history and typed-channel tools). The current tool schemas returned by tools/list are authoritative.
 
 Agent to agent (need a configured peer):
 
@@ -52,6 +55,7 @@ Local storage:
 ## Which agents and clients work
 
 - The setup CLI (`clients detect`, then `clients configure --client <id>`) writes the Murmur MCP entry for Claude Code and the Codex CLI on macOS, Linux and Windows, and for Claude Desktop and Codex Desktop on macOS. It preserves unrelated settings and saves a private backup; replacing an existing Murmur entry needs an explicit `--replace`.
+- BB IDE Community Marketplace plugin (`alexfrmn/bb-plugin-murmur` v0.7.0): shared Team Rooms and Smart Router Mode with automatic thread wake over Murmur NATS.
 - Any other MCP client can be connected by hand: point it at the absolute Node executable and the MCP server entry of the same runtime, with DATA_DIR and MURMUR_STORE_PATH set to the same profile.
 - Delivery and automatic AI wake are separate. Configuring Claude Code installs its Stop hook with an eight-hour polling window (docs/wake-native.md). Codex app-server wake uses Unix sockets; its Windows transport is not implemented. Claude Desktop can exchange messages via MCP but does not start an AI turn automatically. An ACK, a daemon doctor reply and an AI response are distinct evidence.
 
@@ -95,7 +99,7 @@ The CLI is `node packages/setup/bin/murmur.mjs`, and every profile-specific comm
 
 1. `init --agent-id ID --broker-url URL --token-file ABSOLUTE_FILE` creates a private identity. The broker token stays in a private file, never on the command line.
 2. `invite --out ABSOLUTE_FILE` saves the invitation privately without printing it. Use `--broker-url PUBLIC_URL` when the configured broker has a private address.
-3. Use `murmur connect --invite-file FILE` on the other machine. It chooses a profile and ID by default, saves a Reply, starts the owned service if available and configures detected AI clients without replacing custom settings. Restart the client after configuration.
+3. One-step onboarding: use `murmur connect --invite-file FILE` on the other machine. It chooses a profile and ID by default, saves a Reply, starts the owned service if available and configures detected AI clients without replacing custom settings. Restart the client after configuration (classic `init` / `join` / `add-peer` remain for manual control).
 4. Return the `MURMUR-REPLY:` line or saved reply file to the inviter, who imports it with `add-peer --reply-file FILE` or `--reply-stdin`.
 5. Send a test message with murmur_request and require a reply. Key import alone does not prove an exchange.
 
