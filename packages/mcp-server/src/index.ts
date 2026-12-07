@@ -688,10 +688,15 @@ const handleTool = async (name: string, args: Record<string, unknown>): Promise<
 };
 
 // --- Tool definitions ---
+const READ_ONLY_LOCAL = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
+const WRITE_LOCAL = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
+const SEND_NETWORK = { readOnlyHint: false, destructiveHint: false, openWorldHint: true } as const;
+
 const tools = [
   {
     name: "send_message",
     description: "Store a local outbound message in the Murmur message store.",
+    annotations: WRITE_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -706,6 +711,7 @@ const tools = [
   {
     name: "list_conversations",
     description: "List known conversations from local persisted message store.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -716,6 +722,7 @@ const tools = [
   {
     name: "search_messages",
     description: "Search local stored messages by text/sender/conversation.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -728,6 +735,7 @@ const tools = [
   {
     name: "channel_create",
     description: "Create a typed Murmur channel roster entry with optional members.",
+    annotations: WRITE_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -760,6 +768,7 @@ const tools = [
   {
     name: "channel_list",
     description: "List typed channels associated with a legacy conversationId.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -771,6 +780,7 @@ const tools = [
   {
     name: "channel_members",
     description: "List active and historical members for a typed channel.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -782,6 +792,7 @@ const tools = [
   {
     name: "channel_evaluate_addressing",
     description: "Evaluate channel membership/addressing into reject/append/wake decisions.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -798,6 +809,7 @@ const tools = [
   {
     name: "channel_presence",
     description: "List unexpired local chat-session presence for a channel. Advisory only; not peer liveness or lease ownership.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object", properties: { channelId: { type: "string" } }, required: ["channelId"],
     },
@@ -805,6 +817,7 @@ const tools = [
   {
     name: "channel_presence_heartbeat",
     description: "Report this local chat session in an existing channel. Repeat before TTL expires; does not claim a lease or grant membership.",
+    annotations: WRITE_LOCAL,
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
@@ -818,6 +831,7 @@ const tools = [
   {
     name: "channel_presence_leave",
     description: "Remove this local chat session from the channel presence list without changing roster membership or leases.",
+    annotations: WRITE_LOCAL,
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: { channelId: { type: "string" }, memberId: { type: "string" } }, required: ["channelId"],
@@ -827,6 +841,7 @@ const tools = [
     name: "murmur_send",
     description:
       "Send an encrypted, signed message to another agent via NATS. Message is queued in outbox and delivered by murmur-daemon.",
+    annotations: SEND_NETWORK,
     inputSchema: {
       type: "object",
       properties: {
@@ -844,6 +859,7 @@ const tools = [
     name: "murmur_request",
     description:
       "Send a message and wait up to 45 seconds for the reply, using the durable local store and an optional NATS tap. A slower reply returns a normal awaiting_reply result with delivery status and conversationId. Read later replies with murmur_inbox; do not resend. Delivery is confirmed only by an ACK, and does not prove automatic agent wake.",
+    annotations: SEND_NETWORK,
     inputSchema: {
       type: "object",
       properties: {
@@ -864,6 +880,7 @@ const tools = [
     name: "murmur_inbox",
     description:
       "Read inbound messages received from other agents. Messages are decrypted and stored by murmur-daemon.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object",
       properties: {
@@ -874,6 +891,7 @@ const tools = [
   {
     name: "murmur_peers",
     description: "List known peer agents and their key status.",
+    annotations: READ_ONLY_LOCAL,
     inputSchema: {
       type: "object",
       properties: {},

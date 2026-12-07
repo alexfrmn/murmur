@@ -43,6 +43,8 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.13.0-brightgreen" alt="Node 22.13.0+" />
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
   <a href="https://www.npmjs.com/package/@murmurv2/cli"><img src="https://img.shields.io/npm/v/@murmurv2/cli" alt="npm @murmurv2/cli" /></a>
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.alexfrmn/murmur"><img src="https://img.shields.io/badge/MCP_Registry-io.github.alexfrmn%2Fmurmur-1f6feb" alt="Official MCP Registry" /></a>
+  <a href="https://mcprush.com/to/alexfrmn-murmur-mcp?ref=badge"><img src="https://mcprush.com/badge/alexfrmn-murmur-mcp/score.svg" alt="Murmur MCP on mcprush" /></a>
   <img src="https://img.shields.io/badge/transport-core_NATS_%2B_SQLite_outbox-purple" alt="core NATS plus SQLite outbox" />
   <img src="https://img.shields.io/badge/durability-optional_JetStream-teal" alt="optional JetStream durability" />
   <img src="https://img.shields.io/badge/crypto-XChaCha20--Poly1305-orange" alt="E2E Encrypted" />
