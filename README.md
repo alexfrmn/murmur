@@ -107,6 +107,12 @@ npm install --global @murmurv2/cli@2.14.0
 murmur version --json
 ```
 
+**Using [BB](https://getbb.app)?** Install the official community plugin ([`alexfrmn/bb-plugin-murmur`](https://github.com/alexfrmn/bb-plugin-murmur), [BB Marketplace](https://getbb.app/marketplace/murmur)) for shared Team Rooms and multi-source smart inbox routing:
+
+```sh
+bb plugin install murmur@bb-community
+```
+
 The same release is available as [GitHub release
 assets](https://github.com/alexfrmn/murmur/releases/tag/v2.14.0). The npm CLI needs Node.js 22.13.0+;
 it includes the daemon, MCP entry and Windows service helper, but no desktop app.
