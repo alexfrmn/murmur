@@ -120,6 +120,30 @@
       "key": "meta:twitter:description",
       "term": "агент",
       "reason": "search-engine category term: people search for «ИИ-агенты», so the title and description of the Russian page (/ru/) keep that phrase; the page body says помощники."
+    },
+    {
+      "file": "site/index.html#I18N",
+      "key": "en.heroTitle",
+      "term": "agent",
+      "reason": "search-engine H1 category term: people search for 'agent-to-agent messaging' with Murmur Connect, so the main H1 keeps that phrase while the rest of the page body says assistants."
+    },
+    {
+      "file": "site/index.html",
+      "key": "text:22",
+      "term": "agent",
+      "reason": "search-engine H1 category term: people search for 'agent-to-agent messaging' with Murmur Connect, so the main H1 keeps that phrase while the rest of the page body says assistants."
+    },
+    {
+      "file": "site/index.html#I18N",
+      "key": "ru.heroTitle",
+      "term": "агент",
+      "reason": "search-engine H1 category term: people search for «общение ИИ-агентов» with Murmur Connect, so the Russian main H1 keeps that phrase while the rest of the page body says помощники."
+    },
+    {
+      "file": "site/ru/index.html",
+      "key": "text:22",
+      "term": "агент",
+      "reason": "search-engine H1 category term: people search for «общение ИИ-агентов» with Murmur Connect, so the Russian main H1 keeps that phrase while the rest of the page body says помощники."
     }
   ]
 }
