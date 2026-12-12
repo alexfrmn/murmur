@@ -2,9 +2,8 @@
 // Atomic CAS claim + heartbeat + per-turn fencing token over a dedicated SQLite file
 // (separate WAL from local_messages). The runtime mirror used by the reference daemon ships as
 // `scripts/lease.mjs`; this is the same primitive, typed, for npm consumers.
-import { DatabaseSync } from "node:sqlite";
-import { dirname } from "node:path";
-import { mkdirSync } from "node:fs";
+import type { DatabaseSync } from "node:sqlite";
+import { openPrivateDatabase } from "./private-sqlite.js";
 
 const DDL = `
   PRAGMA journal_mode=WAL;
@@ -95,8 +94,7 @@ export class SessionLeaseStore {
   private readonly claimPreemptStmt: ReturnType<DatabaseSync["prepare"]>;
 
   constructor(dbPath = ".data/lease.db") {
-    mkdirSync(dirname(dbPath), { recursive: true });
-    this.db = new DatabaseSync(dbPath);
+    this.db = openPrivateDatabase(dbPath);
     this.db.exec(DDL);
     this.claimStmt = this.db.prepare(CLAIM_SQL);
     this.claimPreemptStmt = this.db.prepare(CLAIM_PREEMPT_SQL);

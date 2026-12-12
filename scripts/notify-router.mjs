@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { DatabaseSync } from "node:sqlite";
+import { openPrivateDatabase } from "@murmurv2/core";
 
 const nowIso = () => new Date().toISOString();
 
@@ -117,7 +117,7 @@ export const enqueuePeerNotification = ({ queue, targets, payload, log, reason }
 
 export class NotifyQueue {
   constructor(dbPath) {
-    this.db = new DatabaseSync(dbPath);
+    this.db = openPrivateDatabase(dbPath);
     this.db.exec(`
       PRAGMA journal_mode=WAL;
       PRAGMA busy_timeout=5000;

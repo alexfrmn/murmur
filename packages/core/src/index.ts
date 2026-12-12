@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
-import { chmodSync, existsSync, lstatSync, mkdirSync, rmdirSync, promises as fs } from "node:fs";
+import { mkdirSync, rmdirSync, promises as fs } from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openPrivateDatabase } from "./private-sqlite.js";
+export { openPrivateDatabase } from "./private-sqlite.js";
 import { outboxAttentionToken, readOutboxDismissals } from './outbox-attention.js';
 
 // Agent discovery (presence frames + candidate registry)
@@ -552,36 +554,6 @@ export class JsonFileOutboxStore implements OutboxStore {
   }
 }
 
-const ensureDir = (filePath: string): void => {
-  if (filePath === ":memory:" || filePath.startsWith("file::memory:")) return;
-  const dir = path.dirname(filePath);
-  if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const dirStats = lstatSync(dir);
-  if (dirStats.isSymbolicLink() || !dirStats.isDirectory()) {
-    throw new Error(`sqlite-state-directory-invalid:${dir}`);
-  }
-  if (typeof process.getuid === "function" && dirStats.uid !== process.getuid()) {
-    throw new Error(`sqlite-state-directory-owner-mismatch:${dir}`);
-  }
-
-  if (existsSync(filePath)) {
-    const fileStats = lstatSync(filePath);
-    if (fileStats.isSymbolicLink() || !fileStats.isFile()) {
-      throw new Error(`sqlite-state-file-invalid:${filePath}`);
-    }
-    if (typeof process.getuid === "function" && fileStats.uid !== process.getuid()) {
-      throw new Error(`sqlite-state-file-owner-mismatch:${filePath}`);
-    }
-  }
-};
-
-const secureSqliteFiles = (filePath: string): void => {
-  if (filePath === ":memory:" || filePath.startsWith("file::memory:")) return;
-  for (const candidate of [filePath, `${filePath}-wal`, `${filePath}-shm`]) {
-    if (existsSync(candidate)) chmodSync(candidate, 0o600);
-  }
-};
-
 /**
  * Отказы, которые чинит настройка, а не переотправка.
  *
@@ -610,8 +582,7 @@ export class SQLiteDedupeOutboxStore implements DedupeStore, OutboxStore, AckRec
   close(): void { this.db.close(); }
 
   constructor(private readonly dbPath = ".data/murmur.db") {
-    ensureDir(dbPath);
-    this.db = new DatabaseSync(dbPath);
+    this.db = openPrivateDatabase(dbPath);
     this.db.exec(`
       PRAGMA journal_mode=WAL;
       PRAGMA busy_timeout=10000;
@@ -644,7 +615,6 @@ export class SQLiteDedupeOutboxStore implements DedupeStore, OutboxStore, AckRec
       CREATE INDEX IF NOT EXISTS idx_outbox_due ON outbox(status, next_attempt_at);
     `);
     this.migrateDedupeSeenColumns();
-    secureSqliteFiles(dbPath);
   }
 
   /**
@@ -1159,8 +1129,7 @@ export class SQLiteMessageStore {
   private readonly db: DatabaseSync;
 
   constructor(dbPath = ".data/murmur.db") {
-    ensureDir(dbPath);
-    this.db = new DatabaseSync(dbPath);
+    this.db = openPrivateDatabase(dbPath);
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS local_messages (
         id TEXT PRIMARY KEY,
@@ -1207,7 +1176,6 @@ export class SQLiteMessageStore {
       catch (error) { if (!/duplicate column/i.test(String((error as Error)?.message ?? error))) throw error; }
     }
     this.migrateDeliveryColumns(messageColumns);
-    secureSqliteFiles(dbPath);
   }
 
   /**
@@ -2130,8 +2098,7 @@ export class SQLiteStreamReassembler {
   private readonly db: DatabaseSync;
 
   constructor(dbPath = ".data/murmur.db") {
-    ensureDir(dbPath);
-    this.db = new DatabaseSync(dbPath);
+    this.db = openPrivateDatabase(dbPath);
     this.db.exec(`
       PRAGMA journal_mode=WAL;
       PRAGMA busy_timeout=10000;
@@ -2153,7 +2120,6 @@ export class SQLiteStreamReassembler {
       );
       CREATE INDEX IF NOT EXISTS idx_stream_reassembly_chunks_stream ON stream_reassembly_chunks(stream_id);
     `);
-    secureSqliteFiles(dbPath);
   }
 
   acceptEnd(end: StreamEnd): StreamReassemblyResult {

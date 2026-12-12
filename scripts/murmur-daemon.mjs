@@ -2,7 +2,6 @@
 /**
  * murmur-daemon.mjs — Persistent agent-to-agent messaging daemon.
  */
-import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { NatsBroker } from "@murmurv2/broker-nats";
@@ -16,6 +15,7 @@ import {
   resolveInstallation,
   installationStorePath,
   normalizeAuthor,
+  openPrivateDatabase,
 } from "@murmurv2/core";
 import { decryptPayload, signEnvelope, verifyEnvelopeSignature } from "@murmurv2/security";
 import { NotifyQueue, flushNotifyQueue, normalizeNotifyTargets, enqueuePeerNotification } from "./notify-router.mjs";
@@ -124,7 +124,7 @@ const envTelegramFallback = (() => {
 })();
 const effectiveNotifyTargets = notifyTargets.length > 0 ? notifyTargets : envTelegramFallback;
 const notifyQueue = new NotifyQueue(dbPath);
-const wakeDb = new DatabaseSync(dbPath);
+const wakeDb = openPrivateDatabase(dbPath);
 const wakeConfig = normalizeWakeConfig(config);
 
 log("info", "Daemon starting", {

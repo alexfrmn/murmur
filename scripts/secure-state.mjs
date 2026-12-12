@@ -22,7 +22,7 @@ const assertPrivateDirectory = async (dirPath) => {
 
 const assertPrivateRegularFile = async (filePath) => {
   const stats = await lstat(filePath);
-  if (stats.isSymbolicLink() || !stats.isFile()) {
+  if (stats.isSymbolicLink() || !stats.isFile() || stats.nlink !== 1) {
     throw new Error(`private-state-file-invalid:${filePath}`);
   }
   assertOwned(stats, filePath);
@@ -43,13 +43,13 @@ export const readPrivateJson = async (filePath) => {
   setPrivateUmask();
   await assertPrivateDirectory(path.dirname(filePath));
   await assertPrivateRegularFile(filePath);
-  await chmod(filePath, 0o600);
 
   const handle = await open(filePath, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const stats = await handle.stat();
-    if (!stats.isFile()) throw new Error(`private-state-file-invalid:${filePath}`);
+    if (!stats.isFile() || stats.nlink !== 1) throw new Error(`private-state-file-invalid:${filePath}`);
     assertOwned(stats, filePath);
+    await handle.chmod(0o600);
     return JSON.parse(await handle.readFile("utf8"));
   } finally {
     await handle.close();
@@ -84,7 +84,6 @@ export const writePrivateJson = async (filePath, value, { beforeWrite } = {}) =>
     await handle.close();
     handle = undefined;
     await rename(tempPath, filePath);
-    await chmod(filePath, 0o600);
 
     // Windows does not support fsync on a directory handle (FlushFileBuffers
     // returns EPERM/EINVAL). The file itself is already fsync'd above; the

@@ -45,6 +45,13 @@ wrong-owner state paths, and starts the daemon with umask `0077`. SQLite databas
 memory files are also forced to `0600`. Deployments should apply the same `UMask=0077` policy in
 their service manager and protect backups equivalently.
 
+Use a dedicated, owner-controlled directory for each store. The core SQLite stores
+accept ordinary file paths or `:memory:`. On POSIX they reject group- or world-writable
+parents. Existing database files and sidecars must be regular files with a single
+link owned by the service account. The daemon protects its selected profile root,
+while library callers retain control of existing parent directory permissions.
+Keep ancestor directories under trusted control. Windows deployments need private ACLs.
+
 Decrypted message bodies are currently stored as plaintext in the local SQLite database for search
 and conversation history. File permissions reduce cross-user disclosure but do not protect against
 the daemon identity itself being compromised. Run Murmur under a dedicated OS identity and use

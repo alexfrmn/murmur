@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync } from "node:fs";
 
 export const SECURITY_HEADERS = Object.freeze({
   "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'",
@@ -12,10 +12,19 @@ export const SECURITY_HEADERS = Object.freeze({
 });
 
 export function loadDashboardToken(tokenFile) {
-  const stat = statSync(tokenFile);
-  if (!stat.isFile()) throw new Error("dashboard token path is not a regular file");
-  if ((stat.mode & 0o077) !== 0) throw new Error("dashboard token file is accessible by group or others");
-  const token = readFileSync(tokenFile, "utf8").trim();
+  const before = lstatSync(tokenFile);
+  if (!before.isFile() || before.nlink !== 1) throw new Error("dashboard token requires a private regular file");
+  const fd = openSync(tokenFile, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+  let token;
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile() || stat.nlink !== 1 || before.ino !== stat.ino || before.dev !== stat.dev ||
+        (process.getuid && stat.uid !== process.getuid())) throw new Error("dashboard token file identity invalid");
+    if ((stat.mode & 0o077) !== 0) throw new Error("dashboard token file is accessible by group or others");
+    token = readFileSync(fd, "utf8").trim();
+  } finally {
+    closeSync(fd);
+  }
   if (!/^[A-Za-z0-9_-]{32,}$/.test(token)) {
     throw new Error("dashboard token must be at least 32 URL-safe characters");
   }
