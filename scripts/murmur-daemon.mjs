@@ -25,6 +25,7 @@ import { WakeMonitor, createAuditShellHook, createShellHook, normalizeWakeConfig
 import { SessionLeaseStore, createNativeLeaseGate } from "./lease.mjs";
 import { ensurePrivateDirectory, setPrivateUmask } from "./secure-state.mjs";
 import { createDaemonContacts } from "./daemon-contacts.mjs";
+import { historyLimit, minimizeHistory } from "./history-retention.mjs";
 import { flushTick } from "./daemon-flush-tick.mjs";
 import { createDaemonObservation } from "./daemon-observation.mjs";
 import { createLinkWatch } from "./daemon-link-watch.mjs";
@@ -92,6 +93,7 @@ const ackTimeoutMs = optionalPositiveInteger(
   "ack-timeout-ms",
   firstDefined(streamingConfig.ackTimeoutMs, process.env.MURMUR_ACK_TIMEOUT_MS),
 ) ?? 15_000;
+const maxBodies = historyLimit(config.historyMaxBodies);
 const ackSecurityConfig = config.ackSecurity || {};
 const ackPolicy = normalizeAckSecurity(config, process.env, log);
 const emitSignedAcks = ackPolicy.emitSigned;
@@ -559,6 +561,20 @@ try {
     await flushNotifyQueue({ queue: notifyQueue, log, limit: 250 });
   }
 
+  if (maxBodies !== undefined) {
+    const sweep = () => {
+      try {
+        const result = minimizeHistory(wakeDb, maxBodies);
+        if (result.checkpointBusy || result.bodies || result.notifications) {
+          log(result.checkpointBusy ? "warn" : "info", "History retention", result);
+        }
+      } catch {
+        log("error", "History retention failed", { retryMs: 60_000 });
+      }
+    };
+    sweep();
+    setInterval(sweep, 60_000).unref();
+  }
   flushLoop();
   // Wake readiness belongs in the readiness line. A daemon with no responder accepts,
   // decrypts, stores and ACKs every message exactly like a healthy one — the difference

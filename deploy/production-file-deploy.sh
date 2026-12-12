@@ -90,6 +90,7 @@ FILES=(
   "scripts/auth-security.mjs"
   "scripts/daemon-contacts.mjs"
   "scripts/daemon-flush-tick.mjs"
+  "scripts/history-retention.mjs"
   "scripts/daemon-observation.mjs"
   "scripts/daemon-link-watch.mjs"
   "scripts/doctor-protocol.mjs"
