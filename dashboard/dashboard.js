@@ -1,4 +1,4 @@
-import { createAgentItem, createMessageElement, validAgentId } from "/render.mjs";
+import { canDisplayMessage, createAgentItem, createMessageElement, validAgentId } from "/render.mjs";
 
 const msgContainer = document.getElementById("messages");
 const agentList = document.getElementById("agentList");
@@ -42,11 +42,11 @@ function renderAgents() {
 }
 
 function addMessage(data) {
-  if (data?.authenticated !== true) return;
+  if (!canDisplayMessage(data)) return;
   const empty = msgContainer.querySelector(".empty-state");
   if (empty) empty.remove();
 
-  if (validAgentId(data.from)) seenAgents.add(data.from);
+  if (data.authenticated && validAgentId(data.from)) seenAgents.add(data.from);
   renderAgents();
 
   const node = createMessageElement(document, data);

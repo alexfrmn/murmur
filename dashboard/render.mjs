@@ -27,6 +27,12 @@ export function createAgentItem(document, { agent, isSelf, isOnline, isActive, o
   return item;
 }
 
+export function canDisplayMessage(data) {
+  if (data?.type !== "message") return false;
+  if (data.historical === true) return data.provenance === "local-store" && data.authenticated === false;
+  return data.authenticated === true;
+}
+
 export function createMessageElement(document, data) {
   const from = validAgentId(data?.from) ? data.from : "unknown";
   const to = validAgentId(data?.to) ? data.to : "unknown";
@@ -44,7 +50,8 @@ export function createMessageElement(document, data) {
   header.append(route);
 
   const authenticated = data?.authenticated === true;
-  const crypto = data?.encrypted === true ? (authenticated ? "🔐✅" : "🔐❌") : (authenticated ? "✅" : "⚠️");
+  const crypto = data?.historical === true ? "Local history · unverified"
+    : data?.encrypted === true ? (authenticated ? "🔐✅" : "🔐❌") : (authenticated ? "✅" : "⚠️");
   header.append(element(document, "span", "msg-crypto", crypto));
 
   let displayTime = "";
