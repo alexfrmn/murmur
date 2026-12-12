@@ -1,5 +1,5 @@
 import { StringCodec, connect, type NatsConnection, type Subscription } from "nats";
-import { buildNatsTransportOptions, isEnvelopeV1, type NatsTlsOptions } from "@murmurv2/core";
+import { buildRuntimeNatsOptions, isEnvelopeV1, type NatsTlsOptions } from "@murmurv2/core";
 
 export interface OpenClawBridgeConfig {
   agentId: string;
@@ -168,7 +168,7 @@ export class OpenClawBridge {
 
   async start(): Promise<void> {
     if (this.running) return;
-    this.nc = await connect(buildNatsTransportOptions({
+    this.nc = await connect(buildRuntimeNatsOptions({
       url: this.config.natsUrl,
       token: this.config.natsToken,
       user: this.config.natsUser,

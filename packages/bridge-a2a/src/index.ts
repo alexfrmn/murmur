@@ -27,7 +27,7 @@ import type { Server } from "node:http";
 import express from "express";
 import { StringCodec, connect, type NatsConnection, type Subscription } from "nats";
 import {
-  buildNatsTransportOptions,
+  buildRuntimeNatsOptions,
   type NatsTlsOptions,
   isEnvelopeV1,
   isSignedAckV1,
@@ -208,7 +208,7 @@ export class A2AMurmurBridge {
 
   async start(): Promise<void> {
     if (this.running) return;
-    this.nc = await connect(buildNatsTransportOptions({
+    this.nc = await connect(buildRuntimeNatsOptions({
       url: this.config.natsUrl,
       token: this.config.natsToken,
       user: this.config.natsUser,

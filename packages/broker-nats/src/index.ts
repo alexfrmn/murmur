@@ -34,7 +34,7 @@ import {
   type SecurityPolicy,
   type UnsignedAckV1,
   streamBackpressureAllowsSend,
-  buildNatsTransportOptions,
+  buildRuntimeNatsOptions,
   type SecureNatsClientConfig,
   validateEnvelopePolicy,
 } from "@murmurv2/core";
@@ -110,7 +110,7 @@ interface JetStreamConsumerAdvisory {
 }
 
 export const buildNatsConnectionOptions = (config: BrokerConfig): ConnectionOptions => ({
-  ...buildNatsTransportOptions(config),
+  ...buildRuntimeNatsOptions(config),
   maxReconnectAttempts: config.maxReconnectAttempts ?? -1,
   reconnectTimeWait: config.reconnectTimeWait ?? 2000,
   reconnectJitter: config.reconnectJitter ?? 500,
@@ -158,6 +158,8 @@ export class NatsBroker {
       return;
     }
 
+    // A local policy error cannot recover through a network retry.
+    const options = buildNatsConnectionOptions(this.config);
     const maxAttempts = this.config.connectMaxAttempts ?? 5;
     const baseBackoffMs = this.config.connectBaseBackoffMs ?? 250;
     const jitterRatio = this.config.connectJitterRatio ?? 0.2;
@@ -165,7 +167,7 @@ export class NatsBroker {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       try {
-        this.nc = await connect(buildNatsConnectionOptions(this.config));
+        this.nc = await connect(options);
         this.startStatusLoop(this.nc);
         this.watchClosed(this.nc);
         await this.ensureJetStream();

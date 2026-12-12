@@ -66,7 +66,9 @@ for (const tls of [false, true]) test(`CLI ${tls ? 'TLS user/password' : 'legacy
   const recipient=JSON.parse(await fs.readFile(recipientPath,'utf8'));
   assert.equal(recipient.natsUrl,publicUrl);
   await fs.writeFile(recipientPath,JSON.stringify({...recipient,natsUrl:url}));
-  for(const id of ['agent-a','agent-b']) children.push(spawn(process.execPath,['scripts/murmur-daemon.mjs'],{cwd:root,env:env(id),stdio:'ignore'}));
+  for(const id of ['agent-a','agent-b']) children.push(spawn(process.execPath,['scripts/murmur-daemon.mjs'],{
+    cwd:root, env:{...env(id), ...(tls ? {NODE_ENV:'production'} : {})}, stdio:'ignore',
+  }));
   const read=(id,sql,...params)=>{const db=new DatabaseSync(path.join(base,id,'murmur.db'),{readOnly:true});try{return db.prepare(sql).get(...params);}finally{db.close();}};
   for(const id of ['agent-a','agent-b']) await until(async()=>{
     const observation=JSON.parse(await fs.readFile(path.join(base,id,'daemon-observation.json'),'utf8'));

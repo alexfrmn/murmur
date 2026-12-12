@@ -132,8 +132,9 @@ let authenticatedCount = 0;
 let rejectedCount = 0;
 const startTime = Date.now();
 
+const connectionOptions = dashboardNatsOptions();
 try {
-  const nc = await connect(dashboardNatsOptions());
+  const nc = await connect(connectionOptions);
   console.log(`[dashboard] NATS connected: ${NATS_URL}`);
   const sub = nc.subscribe("msg.>");
 

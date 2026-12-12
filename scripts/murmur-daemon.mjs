@@ -6,6 +6,7 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { NatsBroker } from "@murmurv2/broker-nats";
 import {
+  buildRuntimeNatsOptions,
   ChannelRosterStore,
   channelSubjectRoutes,
   SQLiteDedupeOutboxStore,
@@ -62,6 +63,9 @@ try {
 }
 
 const { agentId, natsUrl, natsToken, natsUser, natsPassword, natsTls, subject, keys } = config;
+// Reject invalid transport settings before logging the endpoint or opening stores.
+const transport = { url: natsUrl, token: natsToken, user: natsUser, password: natsPassword, tls: natsTls };
+buildRuntimeNatsOptions(transport);
 const dbPath = installationStorePath(dataDir, 'murmur.db', process.env.MURMUR_STORE_PATH);
 // Refuse conflicting installation paths before any SQLite store is opened.
 const channelRosterConfig = config.channelRoster || {};
@@ -208,11 +212,7 @@ const broker = new NatsBroker({
   waitOnFirstConnect: false,
   connectMaxAttempts: Infinity,
   connectBaseBackoffMs: 2000,
-  url: natsUrl,
-  token: natsToken,
-  user: natsUser,
-  password: natsPassword,
-  tls: natsTls,
+  ...transport,
   jetstream: jetstreamEnabled,
   jetstreamProvisioning: jetstreamConfig.provisioning,
   stream: jetstreamEnabled ? jetstreamStream : undefined,

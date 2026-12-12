@@ -49,6 +49,7 @@ export const buildNatsTransportOptions = (
   config: SecureNatsClientConfig,
   policy: { requireTls?: boolean } = {},
 ): SecureNatsConnectionOptions => {
+  if (typeof config.url !== "string" || /[\s,\\]/.test(config.url)) throw new Error("nats-url-invalid");
   let endpoint: URL;
   try {
     endpoint = new URL(config.url);
@@ -59,6 +60,7 @@ export const buildNatsTransportOptions = (
   if (endpoint.protocol !== "nats:" && endpoint.protocol !== "tls:") {
     throw new Error("nats-url-scheme-invalid");
   }
+  if (!endpoint.hostname || endpoint.port === "0") throw new Error("nats-url-invalid");
   if (endpoint.username || endpoint.password) {
     throw new Error("nats-url-embedded-credentials-rejected");
   }
@@ -69,6 +71,11 @@ export const buildNatsTransportOptions = (
   const token = config.token;
   const user = config.user;
   const password = config.password;
+  for (const value of [user, password, token]) {
+    if (value !== undefined && (typeof value !== "string" || /[\r\n\0]/.test(value))) {
+      throw new Error("nats-auth-invalid");
+    }
+  }
   if (token && (user || password)) {
     throw new Error("nats-auth-methods-conflict");
   }
@@ -83,6 +90,13 @@ export const buildNatsTransportOptions = (
     throw new Error("nats-tls-options-require-tls-url");
   }
 
+  if (config.tls !== undefined && (!config.tls || typeof config.tls !== "object" || Array.isArray(config.tls))) {
+    throw new Error("nats-tls-option-unsupported");
+  }
+  if (config.tls?.serverName !== undefined &&
+      (typeof config.tls.serverName !== "string" || !config.tls.serverName.trim())) {
+    throw new Error("nats-tls-server-name-invalid");
+  }
   const serverName = config.tls?.serverName?.trim();
   if (endpoint.protocol === "tls:" && isIP(endpoint.hostname.replace(/^\[|\]$/g, "")) !== 0 && !serverName) {
     throw new Error("nats-tls-server-name-required-for-ip");
@@ -120,6 +134,22 @@ export const buildNatsTransportOptions = (
   };
 };
 
-/** Explicit future cutover policy; ordinary runtime updates do not opt into it. */
+/** Library policy that also permits plaintext development on loopback. */
 export const buildSecureNatsConnectionOptions = (config: SecureNatsClientConfig): SecureNatsConnectionOptions =>
   buildNatsTransportOptions(config, { requireTls: true });
+
+/** Enforce the process policy at every dial. Offline reads must still accept a
+ * legacy source profile so an operator can migrate it under strict policy. */
+export function buildRuntimeNatsOptions(
+  config: SecureNatsClientConfig,
+  env: NodeJS.ProcessEnv = process.env,
+): SecureNatsConnectionOptions {
+  const policy = env.MURMUR_NATS_POLICY;
+  if (policy !== undefined && policy !== "strict") throw new Error("nats-policy-invalid");
+  const options = buildNatsTransportOptions(config);
+  if (policy === "strict" || env.NODE_ENV?.trim().toLowerCase() === "production") {
+    if (!options.tls) throw new Error("nats-production-tls-required");
+    if (!options.user?.trim() || !options.pass?.trim()) throw new Error("nats-production-user-required");
+  }
+  return options;
+}

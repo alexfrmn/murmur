@@ -1,23 +1,42 @@
 ---
-title: Optional NATS TLS and broker migration
+title: NATS production policy and broker migration
 status: release-candidate
 date: 2026-10-16
 tags: [murmur, transport, operations]
 ---
 
-# Optional NATS TLS and broker migration
+# NATS production policy and broker migration
 
-The 2.12.1 candidate adds explicit TLS, per-user broker credentials and a guarded
-configuration migration. Existing `nats://` profiles, including remote token-auth
-profiles, keep working. Installing this version does not change the broker,
-rotate credentials or enable a mandatory TLS policy.
+Set `MURMUR_NATS_POLICY=strict` in every production process, including the
+daemon, setup CLI, dashboard and bridges. `NODE_ENV=production` activates the
+same checks automatically, including in the daemon image. The only accepted
+explicit policy value is `strict`. An empty or unknown value fails closed.
 
-> [!IMPORTANT]
-> End-to-end message encryption and TLS protect different boundaries. TLS also
-> protects broker credentials and the network connection. A remote `nats://`
-> profile remains compatible; compatibility is not evidence of TLS protection.
+**Migrate before enabling production mode or upgrading the daemon image.**
+Production requires a `tls://` endpoint, including on loopback, and a nonblank
+user/password pair per client. Shared tokens, anonymous access and certificate-only
+authentication are refused. Mutual TLS can supplement a user/password pair.
+The broker operator must issue distinct accounts and enforce subject permissions.
+A client cannot establish that an account is unique or that its ACL is correct.
 
-## Connection policy
+1. Restrict the listener and firewall to intended networks. Provision a trusted
+   certificate, separate peer accounts, minimum permissions and the required
+   durables. Give monitoring a separate read-only role.
+2. Preview migration for each profile under strict policy. Reading the old
+   profile stays possible. The proposed destination must pass the new rules.
+   Stop each owned service and its clients in a coordinated maintenance window
+   before applying changes. Replace legacy invitations with credential-free
+   ones and provide credentials through private files.
+3. Restart the migrated clients with the policy set. Check signed delivery in
+   both directions, certificate rejection and subject denials. Revoke old
+   credentials at the broker and confirm rejection. Keep plaintext listeners
+   closed during rollback. Restore a known-good TLS profile if necessary.
+
+When neither switch is active, existing token and plaintext profiles retain
+the compatibility behavior below. End-to-end payload encryption alone leaves
+broker credentials and connection metadata exposed on a plaintext link.
+
+## Compatibility policy
 
 | Configuration | Behavior |
 | --- | --- |
@@ -28,9 +47,9 @@ rotate credentials or enable a mandatory TLS policy.
 | Credentials in the URL, unsupported TLS options or verification overrides | Rejected. |
 
 `@murmurv2/core` exports `buildNatsTransportOptions` for the compatible policy.
-The separately named `buildSecureNatsConnectionOptions` opts into rejecting remote
-plaintext; ordinary runtime entry points do not enable that stricter policy.
-Both require certificate validation for explicit TLS endpoints.
+Use `buildRuntimeNatsOptions` when dialing so the process policy applies.
+The library helper `buildSecureNatsConnectionOptions` retains its separate
+loopback exception. All three validate certificates for explicit TLS endpoints.
 
 Supported profile fields are `natsUrl`, `natsToken`, or the pair `natsUser` /
 `natsPassword`, and optional `natsTls` with `caFile`, `certFile`, `keyFile`,
@@ -88,7 +107,7 @@ The result has schema `murmur.broker-migration/1`; `from` and `to` expose only
 scheme and authentication kind. Preview does not write files, stop a service or
 contact the proposed broker. It does not prove the new server is reachable.
 Migration replaces the transport credentials: supply the intended target token
-or user/password files explicitly. Omitting both selects no broker authentication.
+or user/password files explicitly. Omitting both selects no broker authentication in compatibility mode.
 
 For a changed configuration, `--apply` additionally requires the selected
 service to report **stopped**, no observed live daemon, and an independent native
@@ -144,7 +163,7 @@ From a built checkout with `nats-server` and `openssl` on PATH:
 
 ```sh
 node --test tests/setup-tls-config.test.mjs tests/setup-broker-migration.test.mjs tests/setup-profile-usage.test.mjs tests/setup-state-backup.test.mjs tests/setup-onboarding-live.test.mjs
-MURMUR_REQUIRE_TLS_BROKER=1 bash packages/broker-nats/integration/run-secure-transport-live.sh
+MURMUR_NATS_POLICY=strict MURMUR_REQUIRE_TLS_BROKER=1 bash packages/broker-nats/integration/run-secure-transport-live.sh
 ```
 
 The live tests create disposable loopback brokers and certificates. They exercise
@@ -156,8 +175,7 @@ refusal, byte-exact backup and rollback. Those fixtures do not certify native
 migration success on a user's Mac or Windows installation. macOS CI requires the
 TLS ACL integration dependencies rather than treating their absence as a pass.
 
-This implements the compatible client/authentication/migration portion of #153.
-Mandatory remote TLS, deployment certificates, shared-broker credential rotation
+Network restrictions, deployment certificates, shared-broker credential rotation
 and coordinated peer cutover are separate operational changes. No production TLS
 or credential revocation is claimed here. The [NKey enrollment reference](participant-enrollment.md)
 remains a design/reference implementation; these static user/password credentials

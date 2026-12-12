@@ -4,6 +4,11 @@ This directory is a minimal reference deployment for one Murmur V2 agent and a
 private NATS broker. It is intentionally plain Kubernetes YAML, not a production
 Helm chart.
 
+**Before using a current daemon image**, replace the plaintext example broker
+and shared token with [TLS and separate peer credentials](../../docs/nats-transport-security.md).
+The production image refuses the unmodified example. Use a private listener,
+network restrictions and scoped subject permissions.
+
 ## What It Creates
 
 - `Namespace/murmur`

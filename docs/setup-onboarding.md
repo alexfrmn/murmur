@@ -235,11 +235,12 @@ stable error codes on stderr, never echoing Invitation content or private paths.
 
 ## Migrating an existing broker
 
-The 2.12.1 candidate supports optional [TLS and per-user broker authentication](nats-transport-security.md).
-An upgrade leaves existing remote `nats://` profiles usable. `broker migrate`
-previews a target URL and credentials; only `--apply` can replace configuration.
-No service is stopped or restarted automatically. Supply target credentials
-explicitly; omitting them selects no authentication.
+With `NODE_ENV=production` or `MURMUR_NATS_POLICY=strict`, migrate to
+[TLS and per-user broker authentication](nats-transport-security.md) before
+starting the service. Legacy plaintext profiles remain readable for migration.
+`broker migrate` previews a target URL and credentials. Only `--apply` can
+replace configuration. Supply the target credentials explicitly. No service
+is stopped or restarted automatically.
 
 Apply requires the selected service to report stopped and a native usage probe
 to establish that no process holds the profile. A tray window closing is not such
