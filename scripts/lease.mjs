@@ -2,9 +2,7 @@
 // Atomic CAS claim + heartbeat + per-turn fencing token over a dedicated SQLite file
 // (separate WAL from local_messages, per review). Contract: packages/core/lease-schema.sql.
 // Cross-runtime sibling: a Python wrapper over the SAME SQL is built by codex coldstart (#83).
-import { DatabaseSync } from "node:sqlite";
-import { dirname } from "node:path";
-import { mkdirSync } from "node:fs";
+import { openPrivateDatabase } from "@murmurv2/core";
 
 const DDL = `
   PRAGMA journal_mode=WAL;
@@ -61,8 +59,7 @@ export const NATIVE_SESSION_PREFIX = "native:";
 
 export class SessionLeaseStore {
   constructor(dbPath = ".data/lease.db") {
-    mkdirSync(dirname(dbPath), { recursive: true });
-    this.db = new DatabaseSync(dbPath);
+    this.db = openPrivateDatabase(dbPath);
     this.db.exec(DDL);
     this._claim = this.db.prepare(CLAIM_SQL);
     this._claimPreempt = this.db.prepare(CLAIM_PREEMPT_SQL);

@@ -343,6 +343,11 @@ NATS broker and a second participant are required for a returned message. Obtain
 the broker address and credentials from its owner; starting a personal broker is
 a separate step. Key import alone does not establish a working pair.
 
+Production clients require [TLS and a separate broker account](docs/nats-transport-security.md)
+when `NODE_ENV=production` or `MURMUR_NATS_POLICY=strict` is set. Migrate plaintext
+and shared-token profiles before starting these clients. The daemon image sets
+production mode automatically.
+
 ### 1. Select this runtime and one profile
 
 Start in the checkout you built above, or the extracted prebuilt `runtime` folder.

@@ -104,13 +104,14 @@ The policy keeps 30 days and at least five copies per source, plus named restore
 points. Client JSON/TOML files use `--kind client --config-file ABSOLUTE`.
 See [backup retention and recovery](../../docs/backup-retention.md) before deleting copies.
 
-## Optional broker TLS
+## Broker TLS
 
 `init` and `join` accept `--user-file` with `--password-file`, or `--token-file`,
-plus optional `--ca-file` and `--server-name`. Paths must be absolute; secrets are
-read from existing private files. Explicit `tls://` endpoints require verified TLS,
-while existing remote `nats://` profiles remain compatible. The recipient supplies
-their own user/password files; token-bearing Invitations retain their current format.
+plus optional `--ca-file` and `--server-name`. Use absolute paths to private files.
+With `MURMUR_NATS_POLICY=strict` or `NODE_ENV=production`, supply a `tls://`
+address and separate user/password files for each participant. Legacy plaintext
+profiles and token-bearing Invitations remain available in compatibility mode.
+Every explicit TLS endpoint requires certificate verification.
 
 `broker migrate --broker-url URL` previews a transport change. Add the intended
 credential/TLS files and `--apply` only after explicitly stopping the owned Service

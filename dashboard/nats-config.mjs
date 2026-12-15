@@ -1,7 +1,7 @@
-import { buildNatsTransportOptions } from "../packages/core/dist/src/index.js";
+import { buildRuntimeNatsOptions } from "../packages/core/dist/src/index.js";
 
 /** Dashboard credentials are independent from daemon credentials. Never inherit its write role. */
-export const dashboardNatsOptions = (env = process.env) => buildNatsTransportOptions({
+export const dashboardNatsOptions = (env = process.env) => buildRuntimeNatsOptions({
   url: env.NATS_URL || "nats://localhost:4222",
   token: env.NATS_TOKEN,
   user: env.NATS_USER,
@@ -12,4 +12,4 @@ export const dashboardNatsOptions = (env = process.env) => buildNatsTransportOpt
     ...(env.NATS_CERT_FILE ? { certFile: env.NATS_CERT_FILE } : {}),
     ...(env.NATS_KEY_FILE ? { keyFile: env.NATS_KEY_FILE } : {}),
   } } : {}),
-});
+}, env);

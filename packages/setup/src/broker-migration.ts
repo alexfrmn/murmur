@@ -2,7 +2,7 @@ import { mkdir, realpath, rmdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { readJsonSnapshot, validateConfig, type AgentConfig } from './config.js';
+import { checkRuntimeBroker, readJsonSnapshot, validateConfig, type AgentConfig } from './config.js';
 import { readBrokerInputsSnapshot, type BrokerInputFiles } from './broker-input.js';
 import { restoreExactBackup, writeExactBackup, writeState } from './state.js';
 import type { PlatformAdapter, ServiceContext } from './types.js';
@@ -17,6 +17,7 @@ async function candidate(c: ServiceContext, options: BrokerMigrationOptions): Pr
   delete afterRaw.natsToken; delete afterRaw.natsUser; delete afterRaw.natsPassword; delete afterRaw.natsTls;
   Object.assign(afterRaw, input.config);
   const after = validateConfig(afterRaw);
+  checkRuntimeBroker(after);
   return { before, after, configBytes: snapshot.bytes, inputProof: input.proof };
 }
 

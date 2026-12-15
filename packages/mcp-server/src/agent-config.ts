@@ -34,7 +34,7 @@ const sameFile = (a: BigIntStats, b: BigIntStats) => a.ino === b.ino && (process
   : a.dev === b.dev);
 const stamp = (s: BigIntStats) => [s.dev, s.ino, s.mtimeNs, s.ctimeNs, s.size, s.mode, s.uid].join(":");
 const validateFile = (s: BigIntStats) => {
-  if (s.isSymbolicLink() || !s.isFile()) throw new Error("agent-config-file-invalid");
+  if (s.isSymbolicLink() || !s.isFile() || s.nlink !== 1n) throw new Error("agent-config-file-invalid");
   if (typeof process.getuid === "function" && s.uid !== BigInt(process.getuid())) throw new Error("agent-config-file-owner-mismatch");
 };
 const identity = (c: AgentConfig) => JSON.stringify([c.agentId,

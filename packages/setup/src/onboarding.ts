@@ -6,7 +6,7 @@ import { isDeepStrictEqual, promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { SQLiteDedupeOutboxStore } from '@murmurv2/core';
 import { createKeyPair, createSigningKeyPair } from '@murmurv2/security';
-import { loadConfig, validateConfig, validAgentId, type AgentConfig, type PeerConfig } from './config.js';
+import { checkRuntimeBroker, loadConfig, validateConfig, validAgentId, type AgentConfig, type PeerConfig } from './config.js';
 import { readBrokerInputs, type BrokerInputFiles, type BrokerAuthConfig } from './broker-input.js';
 import { writeState } from './state.js';
 import { refuseVirtualizedAppData } from './appdata.js';
@@ -217,10 +217,12 @@ export async function initialize(c: ServiceContext, options: { agentId: string; 
     if (previous) {
       if (previous.agentId !== options.agentId || previous.natsUrl !== options.brokerUrl
         || Object.keys(supplied).some(key => !isDeepStrictEqual(previous[key as keyof AgentConfig], supplied[key as keyof BrokerAuthConfig]))) throw new Error('onboarding.existing-profile-conflict');
+      checkRuntimeBroker(previous);
       // Re-running init never rotates keys or replaces credentials.
       return { schema: 'murmur.init/1', agentId: previous.agentId, dataDir: c.dataDir, serviceName: c.serviceName, existing: true };
     }
     const config = await newConfig(options.agentId, options.brokerUrl, supplied);
+    checkRuntimeBroker(config);
     await saveChanged(c, null, config);
     return { schema: 'murmur.init/1', agentId: config.agentId, dataDir: c.dataDir, serviceName: c.serviceName, existing: false };
   });
@@ -229,6 +231,8 @@ export async function invite(c: ServiceContext, outFile?: string, options: { bro
   if (outFile !== undefined) await validateOutput(c, outFile);
   const config = await loadConfig(c);
   const server = invitationServerAddress(options.brokerUrl ?? config.natsUrl);
+  checkRuntimeBroker(config);
+  checkRuntimeBroker(config, server);
   const invitation = encodeBlob({ v: 1, type: 'invite', ...publicPeer(config), natsUrl: server, ...(config.natsToken ? { natsToken: config.natsToken } : {}) });
   if (outFile !== undefined) await outputBlob(outFile, invitation);
   const containsBrokerCredential = !!config.natsToken;
@@ -255,6 +259,7 @@ export async function join(c: ServiceContext, options: { agentId: string; invite
     if (previous && (previous.agentId !== options.agentId || previous.natsUrl !== incoming.natsUrl
       || Object.keys(auth).some(key => !isDeepStrictEqual(previous[key as keyof AgentConfig], auth[key as keyof BrokerAuthConfig])))) throw new Error('onboarding.existing-profile-conflict');
     const config = previous ?? await newConfig(options.agentId, incoming.natsUrl, auth);
+    checkRuntimeBroker(config);
     const next = addPeer(config, incoming);
     let backup: string | null = null;
     // Reserve the reply path before changing config: an existing output must not half-import a profile.

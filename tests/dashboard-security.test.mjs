@@ -13,8 +13,8 @@ import {
   signEnvelope,
 } from "../packages/security/dist/src/index.js";
 import { SECURITY_HEADERS, isAuthorizedHeader, loadDashboardToken } from "../dashboard/http-security.mjs";
-import { authenticateEnvelope } from "../dashboard/message-security.mjs";
-import { createAgentItem, createMessageElement } from "../dashboard/render.mjs";
+import { authenticateEnvelope, localHistoryEvent } from "../dashboard/message-security.mjs";
+import { canDisplayMessage, createAgentItem, createMessageElement } from "../dashboard/render.mjs";
 
 const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -181,4 +181,26 @@ test("dashboard accepts signed scoped traffic only on its canonical channel subj
   for (const subject of [channelScopedSubject("msg.agent-local", "other"), "msg.agent-local.arbitrary", "msg.agent-local."]) {
     assert.deepEqual(await authenticateEnvelope(JSON.stringify(envelope), subject, config), { accepted: false, reason: "channel-subject-mismatch" });
   }
+});
+
+test("local history renders as unverified text and never upgrades an unsigned live event", () => {
+  const literal = '<b title="sample">stored text</b>';
+  for (const direction of ["inbound", "outbound"]) {
+    const event = localHistoryEvent({
+      sender: literal, conversation_id: "local:" + literal, direction,
+      text: literal, created_at: literal, msg_id: literal, authenticated: true,
+    }, "local");
+    assert.equal(event.authenticated, false);
+    assert.equal(canDisplayMessage(event), true);
+    const node = createMessageElement(fakeDocument, event);
+    assert.equal(findClass(node, "msg-crypto").textContent, "Local history · unverified");
+    assert.equal(findClass(node, "msg-text").textContent, literal);
+    assert.equal(findClass(node, "msg-time").textContent, "");
+    assert.equal(node.dataset.from, "unknown");
+    assert.equal(node.dataset.to, direction === "inbound" ? "local" : "unknown");
+    assert.equal(canDisplayMessage({ ...event, historical: false }), false);
+    assert.equal(canDisplayMessage({ ...event, provenance: undefined }), false);
+    assert.equal(canDisplayMessage({ ...event, authenticated: true }), false);
+  }
+  assert.equal(canDisplayMessage({ type: "message", authenticated: true }), true);
 });

@@ -7,7 +7,7 @@ import { buildNatsConnectionOptions } from '@murmurv2/broker-nats';
 import { channelSubjectRoutes, resolveMessageSubject, SQLiteDedupeOutboxStore, stableEnvelopePayload, isEnvelopeV1, type EnvelopeV1 } from '@murmurv2/core';
 import { encryptPayload, signEnvelope, verifyEnvelopeSignature, decryptPayload } from '@murmurv2/security';
 import { claudeWakeHookState } from './clients.js';
-import { loadConfig, readJson, safeError, type AgentConfig } from './config.js';
+import { checkRuntimeBroker, loadConfig, readJson, safeError, type AgentConfig } from './config.js';
 import { validateConfiguredTlsFiles } from './broker-input.js';
 import { pairFingerprint, readStatus } from './status.js';
 import { writeState } from './state.js';
@@ -136,6 +136,7 @@ export async function runDoctor({ context, adapter, peer, timeoutMs = 10000 }: D
   try {
     await stage('config', 'Configuration', async () => {
       config = await loadConfig(context);
+      checkRuntimeBroker(config);
       await validateConfiguredTlsFiles(config);
       return { detail: 'Identity, keys, peer configuration, and referenced TLS files validated' };
     });

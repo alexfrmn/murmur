@@ -1,6 +1,6 @@
 import { ErrorCode } from "nats";
 import path from "node:path";
-import { buildNatsTransportOptions, type NatsTlsOptions } from "@murmurv2/core";
+import { buildRuntimeNatsOptions, buildNatsTransportOptions, type NatsTlsOptions } from "@murmurv2/core";
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 import type { ServiceContext } from "./types.js";
@@ -17,6 +17,10 @@ export interface AgentConfig {
 const object = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 export const validAgentId = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(v);
 const validKey = (v: unknown) => typeof v === "string" && Buffer.from(v, "base64").length === 32 && Buffer.from(v, "base64").toString("base64") === v;
+export function checkRuntimeBroker(config: AgentConfig, url = config.natsUrl): void {
+  buildRuntimeNatsOptions({ url, token: config.natsToken, user: config.natsUser, password: config.natsPassword, tls: config.natsTls });
+}
+
 export function validateConfig(input: unknown): AgentConfig {
   if (!object(input) || !validAgentId(input.agentId) || input.subject !== `msg.${input.agentId}`) throw new Error("config.identity-invalid");
   if (typeof input.natsUrl !== "string") throw new Error("config.broker-url-invalid");
@@ -65,7 +69,8 @@ export function safeError(error: unknown): string {
   const value = error instanceof Error ? error.message : String(error ?? "");
   if (value === "database is locked") return value;
   // Neither command output nor transport errors may leak tokens/message content.
-  const natsPolicy=new Set(["nats-url-invalid","nats-url-scheme-invalid","nats-url-embedded-credentials-rejected","nats-url-components-invalid",
+  const natsPolicy=new Set(["nats-production-tls-required","nats-production-user-required","nats-policy-invalid","nats-auth-invalid",
+    "nats-url-invalid","nats-url-scheme-invalid","nats-url-embedded-credentials-rejected","nats-url-components-invalid",
     "nats-auth-methods-conflict","nats-user-password-pair-required","nats-plaintext-non-loopback-rejected","nats-tls-options-require-tls-url",
     "nats-tls-server-name-required-for-ip","nats-tls-server-name-invalid","nats-tls-option-unsupported","nats-tls-file-invalid",
     "nats-tls-cert-key-pair-required","nats-tls-handshake-first-invalid"]);
@@ -94,6 +99,9 @@ export function humanError(error: unknown): string {
     'migration.service-must-be-stopped': 'Stop the selected service before applying a broker migration. The migration command never stops services.',
     'migration.profile-in-use': 'The selected profile is still in use. Close its clients before applying a broker migration.',
     'broker-input.file-not-private': 'Credential input files must be private to your account.',
+    'nats-production-tls-required': 'Use a TLS Server address for production. Migrate the profile before starting the service.',
+    'nats-production-user-required': 'Supply a separate Server account for this Identity with --user-file and --password-file.',
+    'nats-policy-invalid': 'Use strict as the value of MURMUR_NATS_POLICY.',
     'nats-user-password-pair-required': 'Supply both --user-file and --password-file for user/password authentication.',
     'client.inherited-wake-hook-conflict': 'A global or parent-folder Murmur hook already wakes chats. Review and remove that older hook before connecting a dedicated folder; no settings were changed.',
     'client.project-directory-required': 'Create and select a dedicated folder for your Murmur conversation, then try again.',

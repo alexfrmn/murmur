@@ -1,9 +1,8 @@
 // Murmur Phase N / N1 — typed channel roster.
 // This is intentionally separate from local_messages: conversationId remains a history label,
 // while channelId is the stable routing/personality primitive for N2/N3.
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
+import { openPrivateDatabase } from "./private-sqlite.js";
 
 export type ChannelType = "dm" | "group" | "consult";
 
@@ -224,8 +223,7 @@ export class ChannelRosterStore {
   private readonly db: DatabaseSync;
 
   constructor(dbPath = ".data/channel-roster.db") {
-    mkdirSync(dirname(dbPath), { recursive: true });
-    this.db = new DatabaseSync(dbPath);
+    this.db = openPrivateDatabase(dbPath);
     this.db.exec(DDL);
   }
 

@@ -71,3 +71,23 @@ export async function authenticateEnvelope(raw, subject, config) {
     return rejected("verification-or-decryption-failed");
   }
 }
+
+// History has no signed envelope to verify. Never infer authentication from storage.
+export function localHistoryEvent(row, agentId) {
+  const from = validAgentId(row.sender) ? row.sender : "unknown";
+  const inferredTo = row.direction === "inbound" ? agentId : row.conversation_id?.split(":")?.[1];
+  const to = validAgentId(inferredTo) ? inferredTo : "unknown";
+  return {
+    type: "message",
+    from,
+    to,
+    text: typeof row.text === "string" ? row.text.slice(0, 500) : "",
+    ts: typeof row.created_at === "string" ? row.created_at : "",
+    msgId: typeof row.msg_id === "string" ? row.msg_id : "",
+    encrypted: false,
+    authenticated: false,
+    direction: row.direction === "inbound" ? "inbound" : "outbound",
+    historical: true,
+    provenance: "local-store",
+  };
+}

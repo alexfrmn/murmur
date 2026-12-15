@@ -10,7 +10,7 @@ import { WebSocketServer } from "ws";
 import { connect, StringCodec } from "nats";
 import Database from "better-sqlite3";
 import { SECURITY_HEADERS, isAuthorizedHeader, isSameOriginWebSocket, loadDashboardToken } from "./http-security.mjs";
-import { authenticateEnvelope } from "./message-security.mjs";
+import { authenticateEnvelope, localHistoryEvent } from "./message-security.mjs";
 import { validAgentId } from "./render.mjs";
 import { dashboardNatsOptions } from "./nats-config.mjs";
 
@@ -76,24 +76,7 @@ function loadHistory(limit = 50) {
   }
 }
 
-const historyEvent = (row) => {
-  const from = validAgentId(row.sender) ? row.sender : "unknown";
-  const inferredTo = row.direction === "inbound" ? config.agentId : row.conversation_id?.split(":")?.[1];
-  const to = validAgentId(inferredTo) ? inferredTo : "unknown";
-  return {
-    type: "message",
-    from,
-    to,
-    text: typeof row.text === "string" ? row.text.slice(0, 500) : "",
-    ts: typeof row.created_at === "string" ? row.created_at : "",
-    msgId: typeof row.msg_id === "string" ? row.msg_id : "",
-    encrypted: false,
-    authenticated: true,
-    direction: row.direction === "inbound" ? "inbound" : "outbound",
-    historical: true,
-    provenance: "verified-local-store",
-  };
-};
+const historyEvent = (row) => localHistoryEvent(row, config.agentId);
 
 const httpServer = createServer(async (req, res) => {
   if (!authorized(req)) return unauthorized(res);
@@ -149,8 +132,9 @@ let authenticatedCount = 0;
 let rejectedCount = 0;
 const startTime = Date.now();
 
+const connectionOptions = dashboardNatsOptions();
 try {
-  const nc = await connect(dashboardNatsOptions());
+  const nc = await connect(connectionOptions);
   console.log(`[dashboard] NATS connected: ${NATS_URL}`);
   const sub = nc.subscribe("msg.>");
 
